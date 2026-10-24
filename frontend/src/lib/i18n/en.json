@@ -1,0 +1,113 @@
+{
+  "common": {
+    "appName": "AlpsDataFarm",
+    "appDescription": "Open-source platform for agricultural research and soil data management"
+  },
+  "nav": {
+    "home": "Home",
+    "documentation": "Documentation",
+    "github": "GitHub",
+    "login": "Sign In",
+    "signup": "Sign Up"
+  },
+  "github": {
+    "title": "AlpsDataFarm — Open-Source Agricultural Research",
+    "subtitle": "Soil data, field sampling, and lab analysis management",
+    "coreModules": "Core Modules",
+    "coreModulesDesc": "Free and open-source (MIT)",
+    "freemiumModules": "Premium Modules",
+    "freemiumModulesDesc": "Advanced features for enterprises",
+    "techStack": "Tech Stack",
+    "contributing": "Contributing",
+    "modules": {
+      "core": {
+        "name": "Authentication & Access",
+        "desc": "User management, JWT authentication, project access control"
+      },
+      "projects": {
+        "name": "Projects",
+        "desc": "Project management with multiple visibility modes (Private, Internal, Public)"
+      },
+      "geo": {
+        "name": "Geographic Data",
+        "desc": "Site management, farming systems, map layers, INVEKOS & Bodenkarte integration"
+      },
+      "sampling": {
+        "name": "Field Sampling",
+        "desc": "Soil sample management, depth horizons, sample types, and documentation"
+      },
+      "lab": {
+        "name": "Lab Analysis",
+        "desc": "Lab devices, analysis types, measurement results, and data capture"
+      },
+      "analytics": {
+        "name": "Analytics & Export",
+        "desc": "KPI summaries, data export, query service, CSV/XLSX/JSON formats"
+      },
+      "exports": {
+        "name": "Export Management",
+        "desc": "QR code generation, structured data exports"
+      },
+      "ai": {
+        "name": "AI & Analytics",
+        "desc": "LLM integration, RAG prompting, NLP-based data analysis"
+      }
+    },
+    "premiumModules": {
+      "advancedAnalytics": {
+        "name": "Advanced Analytics",
+        "desc": "Time series analysis, statistical models, trend detection"
+      },
+      "dashboards": {
+        "name": "Custom Dashboards",
+        "desc": "Dashboard builder, chart templates, PDF export"
+      },
+      "reporting": {
+        "name": "Automated Reporting",
+        "desc": "Scheduled reports, email delivery, export automation"
+      },
+      "collaboration": {
+        "name": "Team Collaboration",
+        "desc": "Team workspaces, shared annotations, role management"
+      }
+    },
+    "stack": {
+      "backend": "Backend",
+      "auth": "Authentication",
+      "frontend": "Frontend",
+      "styling": "Styling",
+      "maps": "Maps",
+      "database": "Database",
+      "analyticsDb": "Analytics DB",
+      "external": "External APIs"
+    },
+    "contribute": {
+      "title": "Contributing",
+      "subtitle": "How to contribute to this project",
+      "step1": {
+        "title": "Fork the repository",
+        "desc": "Create your own copy of the repository"
+      },
+      "step2": {
+        "title": "Set up the backend",
+        "desc": "Create Python virtual environment and install Django dependencies"
+      },
+      "step3": {
+        "title": "Set up the frontend",
+        "desc": "Install Node.js dependencies and start development server"
+      },
+      "step4": {
+        "title": "Create a feature branch",
+        "desc": "Create a new branch for your changes"
+      },
+      "step5": {
+        "title": "Push and create pull request",
+        "desc": "Push your changes and open a pull request"
+      }
+    },
+    "license": "License",
+    "licenseText": "This project is licensed under the MIT License. See LICENSE for details.",
+    "stack": "Tech Stack",
+    "stackSubtitle": "A modern, scalable architecture"
+  }
+}

@@ -1,0 +1,31 @@
+export const LabText = {
+  en: {
+    title: "Lab Intelligence",
+    subtitle: "Structured laboratory dataset with export pipeline and analytics stream.",
+    export: "Export",
+    download: "Download dataset",
+    exportHint: "Export full lab dataset in JSON, CSV or Excel.",
+    tableTitle: "Laboratory Stream",
+    loading: "Loading...",
+    noData: "No data available",
+    searchPlaceholder: "Filter samples, projects, parameters...",
+    samples: "Samples",
+    parameters: "Parameters",
+    units: "Units",
+  },
+
+  de: {
+    title: "Labor Intelligence",
+    subtitle: "Strukturierte Labor-Daten mit Export-Pipeline und Analyse-Stream.",
+    export: "Export",
+    download: "Datensatz herunterladen",
+    exportHint: "Exportiere komplette Labordaten als JSON, CSV oder Excel.",
+    tableTitle: "Labor Datenstrom",
+    loading: "Lädt...",
+    noData: "Keine Daten vorhanden",
+    searchPlaceholder: "Filter: Proben, Projekte, Parameter...",
+    samples: "Proben",
+    parameters: "Parameter",
+    units: "Einheiten",
+  },
+};

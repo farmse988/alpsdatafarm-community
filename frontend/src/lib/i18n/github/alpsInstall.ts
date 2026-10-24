@@ -1,0 +1,35 @@
+export const ALPS_INSTALL = {
+  cli: {
+    base: "make build",
+    examples: [
+      {
+        label: "First time setup (build & start)",
+        command: "make build",
+      },
+      {
+        label: "Run migrations",
+        command: "make migrate",
+      },
+      {
+        label: "Create superuser",
+        command: "make superuser",
+      },
+      {
+        label: "Start (no rebuild)",
+        command: "make up",
+      },
+      {
+        label: "View logs",
+        command: "make logs",
+      },
+      {
+        label: "Stop",
+        command: "make down",
+      },
+    ],
+  },
+  note: {
+    en: "Uses docker-compose with backend/.env and frontend/.env. Full stack: Next.js + Django + PostgreSQL/PostGIS. Requires Docker & Docker Compose.",
+    de: "Nutzt docker-compose mit backend/.env und frontend/.env. Stack: Next.js + Django + PostgreSQL/PostGIS. Benötigt Docker & Docker Compose.",
+  },
+};

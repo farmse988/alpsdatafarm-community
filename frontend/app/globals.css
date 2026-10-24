@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+
+
+
+section {
+  scroll-margin-top: 80px;
+}
+
+
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* INVEKOS POPUP THEME */
+.invekos-popup .maplibregl-popup-content {
+  background: #16a34a !important;
+  color: white;
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+}
+
+.invekos-popup .maplibregl-popup-tip {
+  border-top-color: #16a34a !important;
+  border-bottom-color: #16a34a !important;
+}
+
+.invekos-popup .maplibregl-popup-close-button {
+  color: white;
+  font-size: 16px;
+}
+
+/* analytics site popup */
+.site-popup .maplibregl-popup-content {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.site-popup .maplibregl-popup-tip {
+  border-top-color: #ffffff !important;
+  border-bottom-color: #ffffff !important;
+}
+
+.site-popup .maplibregl-popup-close-button {
+  color: #475569;
+  font-size: 18px;
+  padding: 5px 8px;
+}
+
+.site-popup .maplibregl-popup-close-button:hover {
+  color: #14532d;
+  background: #f0fdf4;
+}
+
+.site-popup-card {
+  min-width: 190px;
+  padding: 14px 34px 14px 16px;
+  border: 1px solid #dcfce7;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #ffffff, #f7fef9);
+  color: #17231b;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+}
+
+.site-popup-label {
+  margin-bottom: 5px;
+  color: #15803d;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.site-popup-name {
+  color: #17231b;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.site-popup-detail {
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+
+/* =========================
+   SCROLLBAR (ALPSDATAFARM DARK GREEN)
+========================= */
+::-webkit-scrollbar {
+  width: 14px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(34, 197, 94, 0.55);
+  border-radius: 999px;
+  border: 3px solid #0a0a0a;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 197, 94, 0.85);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: auto;
+  scrollbar-color: rgba(34, 197, 94, 0.6) #0a0a0a;
+}

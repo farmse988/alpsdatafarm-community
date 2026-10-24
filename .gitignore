@@ -1,0 +1,76 @@
+# Python & Virtual Environments
+venv/
+env/
+ENV/
+.venv/
+pycache/
+*.py[cod]
+*.so
+pip-log.txt
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+*.sqlite3
+media/
+staticfiles/
+
+# Environment Variables
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/coverage/
+frontend/.vercel/
+
+
+# Python Testing
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.tox/
+.nox/
+
+
+# Type Checking & Linting Caches
+.mypy_cache/
+.pyright/
+.ruff_cache/
+
+# Build Artifacts
+build/
+dist/
+*.egg-info/
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# Temporary Files
+*.tmp
+*.bak
+
+# Authentication cookies and session tokens
+cookies.txt

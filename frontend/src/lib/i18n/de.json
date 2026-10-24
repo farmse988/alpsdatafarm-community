@@ -1,0 +1,113 @@
+{
+  "common": {
+    "appName": "AlpsDataFarm",
+    "appDescription": "Open-Source Plattform für Agrarforschung und Bodendatenmanagement"
+  },
+  "nav": {
+    "home": "Startseite",
+    "documentation": "Dokumentation",
+    "github": "GitHub",
+    "login": "Anmelden",
+    "signup": "Registrieren"
+  },
+  "github": {
+    "title": "AlpsDataFarm — Open-Source Agrarforschung",
+    "subtitle": "Verwaltung von Bodendaten, Feldproben und Laboranalysen",
+    "coreModules": "Core-Module",
+    "coreModulesDesc": "Kostenlos und quelloffen (MIT)",
+    "freemiumModules": "Premium-Module",
+    "freemiumModulesDesc": "Erweiterte Funktionen",
+    "techStack": "Tech Stack",
+    "contributing": "Beitragen",
+    "modules": {
+      "core": {
+        "name": "Authentifizierung & Zugriff",
+        "desc": "Benutzerverwaltung, JWT-Authentifizierung, Projektenverwaltung und Zugriffskontrolle"
+      },
+      "projects": {
+        "name": "Projekte",
+        "desc": "Projektmanagement mit verschiedenen Sichtbarkeitsmodi (Privat, Intern, Öffentlich)"
+      },
+      "geo": {
+        "name": "Geografische Daten",
+        "desc": "Standortverwaltung, Anbausysteme, Kartenschichten, INVEKOS & Bodenkarte Integration"
+      },
+      "sampling": {
+        "name": "Feldproben",
+        "desc": "Probennahme-Management, Tiefenhorizonte, Probentypen und Dokumentation"
+      },
+      "lab": {
+        "name": "Laboranalysen",
+        "desc": "Laborgeräte, Analyseverfahren, Messergebnisse und Datenerfassung"
+      },
+      "analytics": {
+        "name": "Analytics & Export",
+        "desc": "KPI-Zusammenfassungen, Datenexport, Query-Service, CSV/XLSX/JSON"
+      },
+      "exports": {
+        "name": "Exportverwaltung",
+        "desc": "QR-Code-Generierung, strukturierte Datenexporte"
+      },
+      "ai": {
+        "name": "KI & Analyse",
+        "desc": "LLM-Integration, RAG-Prompting, Datenanalyse mit NLP"
+      }
+    },
+    "premiumModules": {
+      "advancedAnalytics": {
+        "name": "Erweiterte Analysen",
+        "desc": "Zeitreihenanalyse, statistische Modelle, Trendererkennung"
+      },
+      "dashboards": {
+        "name": "Custom Dashboards",
+        "desc": "Dashboard-Builder, Chart-Vorlagen, PDF-Export"
+      },
+      "reporting": {
+        "name": "Automatisierte Berichte",
+        "desc": "Geplante Reports, E-Mail-Versand, Exportautomatisierung"
+      },
+      "collaboration": {
+        "name": "Team-Zusammenarbeit",
+        "desc": "Team-Workspaces, gemeinsame Anmerkungen, Rollenverwaltung"
+      }
+    },
+    "stack": {
+      "backend": "Backend",
+      "auth": "Authentifizierung",
+      "frontend": "Frontend",
+      "styling": "Styling",
+      "maps": "Kartographie",
+      "database": "Datenbank",
+      "analyticsDb": "Analytics-DB",
+      "external": "Externe APIs"
+    },
+    "contribute": {
+      "title": "Beitragen",
+      "subtitle": "Wie du zum Projekt beiträgst",
+      "step1": {
+        "title": "Repository forken",
+        "desc": "Erstelle deine Kopie des Repositories"
+      },
+      "step2": {
+        "title": "Backend einrichten",
+        "desc": "Python Virtual Environment und Django-Dependencies installieren"
+      },
+      "step3": {
+        "title": "Frontend einrichten",
+        "desc": "Node.js Dependencies und Entwicklungsserver starten"
+      },
+      "step4": {
+        "title": "Feature-Branch erstellen",
+        "desc": "Einen neuen Branch für deine Änderungen erstellen"
+      },
+      "step5": {
+        "title": "Push und Pull Request",
+        "desc": "Deine Änderungen hochladen und einen PR eröffnen"
+      }
+    },
+    "license": "Lizenz",
+    "licenseText": "Dieses Projekt steht unter der MIT-Lizenz. Siehe LICENSE für Details.",
+    "stack": "Tech Stack",
+    "stackSubtitle": "Eine moderne, skalierbare Architektur"
+  }
+}
