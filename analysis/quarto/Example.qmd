@@ -1,0 +1,149 @@
+---
+title: "Example: API login and analytics export in R"
+subtitle: "AlpsDataFarm self-hosted instance"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    theme: cosmo
+    code-fold: false
+    embed-resources: true
+execute:
+  eval: true
+---
+
+## About this example
+
+This notebook shows how to log in to a self-hosted AlpsDataFarm instance, list projects, download a project-scoped analytics export, and run a short analysis in R. It mirrors the R starter notebook available in the web UI under \*\*Connect → Jupyter\*\* (route \`/connect/jupyter\`).
+
+Set credentials via environment variables (\`ADF_EMAIL\`, \`ADF_PASSWORD\`, optional \`ADF_API_BASE\`, \`ADF_PROJECT_ID\`). Do not put passwords in this file.
+
+On your own deployment, open \*\*Connect → Jupyter\*\* to copy the instance-specific base URL into \`ADF_API_BASE\` if it differs from the default below.
+
+## 1. Packages & authentication 
+
+```{r}
+
+library(httr)
+library(jsonlite)
+library(dplyr)
+library(ggplot2)
+library(sf)
+
+BASE <- Sys.getenv("ADF_API_BASE", "http://localhost:8000/api/v1")
+EMAIL <- Sys.getenv("ADF_EMAIL")
+PASSWORD <- Sys.getenv("ADF_PASSWORD")
+stopifnot(nzchar(EMAIL), nzchar(PASSWORD))
+
+s <- handle(BASE)
+
+login <- POST(
+  paste0(BASE, "/auth/login/"),
+  body = list(email = EMAIL, password = PASSWORD),
+  encode = "json",
+  handle = s
+)
+stop_for_status(login)
+cat("Authenticated\n")
+```
+
+## 2. List projects, then project-scoped export
+
+```{r}
+
+projects <- GET(paste0(BASE, "/projects/"), handle = s)
+stop_for_status(projects)
+print(content(projects, as = "parsed"))
+
+project_id <- 44 # replace with a project ID from the list above
+export <- GET(
+  paste0(BASE, "/analytics/export/"),
+  query = list(project = project_id, format = "json"),
+  handle = s
+)
+stop_for_status(export)
+
+df <- content(export, "text", encoding = "UTF-8") |>
+  fromJSON() |>
+  _[["data"]] |>
+  as.data.frame()
+
+cat("Dataset:", nrow(df), "rows ×", ncol(df), "cols\n")
+glimpse(df)
+```
+
+## 3. Other endpoints
+
+```{r}
+load_endpoint <- function(path) {
+  r <- GET(paste0(BASE, path), handle = s)
+  stop_for_status(r)
+  payload <- content(r, "text", encoding = "UTF-8") |> fromJSON()
+  if (!is.null(payload$results)) as.data.frame(payload$results)
+  else as.data.frame(payload)
+}
+
+sites   <- load_endpoint("/sites/")
+lab     <- load_endpoint("/lab/analyses/")
+samples <- load_endpoint("/sampling/samples/")
+
+cat("Sites:", nrow(sites),
+    "| Lab:", nrow(lab),
+    "| Samples:", nrow(samples), "\n")
+```
+
+```{r}
+result <- df |>
+  group_by(farming_system, analysis_type) |>
+  summarise(
+    mean_val = mean(final_data, na.rm = TRUE),
+    sd_val   = sd(final_data, na.rm = TRUE),
+    n        = n(),
+    .groups  = "drop"
+  ) |>
+  arrange(desc(mean_val))
+
+print(result)
+```
+
+## 4 Summary
+
+```{r}
+result <- df |>
+  group_by(farming_system, analysis_type) |>
+  summarise(
+    mean_val = mean(final_data, na.rm = TRUE),
+    sd_val   = sd(final_data, na.rm = TRUE),
+    n        = n(),
+    .groups  = "drop"
+  ) |>
+  arrange(desc(mean_val))
+
+print(result)
+```
+
+## 5 Plot
+
+```{r}
+ggplot(df, aes(x = farming_system, y = final_data, fill = farming_system)) +
+  geom_boxplot(alpha = 0.7) +
+  theme_minimal(base_size = 13) +
+  labs(title = "Final Data by Farming System", x = NULL, y = "Final Data")
+```
+
+## 6 Map
+
+```{r}
+library(leaflet)
+
+
+lng_col <- if ("lng" %in% names(sites)) "lng" else "longitude"
+lat_col <- if ("lat" %in% names(sites)) "lat" else "latitude"
+
+sites_sf <- st_as_sf(sites, coords = c(lng_col, lat_col), crs = 4326)
+
+leaflet(sites_sf) %>%
+  addTiles() %>%
+  addMarkers(popup = ~as.character(name))
+
+```
