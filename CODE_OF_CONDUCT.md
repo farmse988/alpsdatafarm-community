@@ -32,7 +32,7 @@ It also applies when an individual represents the project or its community in pu
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behaviour may be reported to the project maintainer at **poly4@gmail.com**.
+Instances of abusive, harassing, or otherwise unacceptable behaviour may be reported to the project maintainer at **poly4at@gmail.com**.
 
 All reports will be reviewed and investigated as fairly and confidentially as possible.
 

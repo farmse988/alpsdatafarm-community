@@ -4,7 +4,7 @@
 
 Please do not report security vulnerabilities through public GitHub issues.
 
-Instead, use GitHub's private vulnerability reporting feature (repository → Security → Report a vulnerability) or contact **poly4@gmail.com** directly.
+Instead, use GitHub's private vulnerability reporting feature (repository → Security → Report a vulnerability) or contact **poly4at@gmail.com** directly.
 
 Please include the following information where possible:
 - The affected version or commit.
