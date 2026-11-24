@@ -8,6 +8,13 @@ from django.contrib.auth import get_user_model
 
 from core.feature_flags import feature_enabled
 
+from django.db.models.deletion import ProtectedError
+from rest_framework import status
+from rest_framework.exceptions import PermissionDenied, APIException
+
+from analytics_core.models import Snapshot 
+
+
 from .models import (
     Project,
     ProjectCategory,
@@ -20,6 +27,16 @@ from .serializers import (
 )
 
 User = get_user_model()
+
+
+
+class ProjectHasSnapshots(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_detail = (
+        "This project has snapshots. Delete the snapshots first, "
+        "then delete the project."
+    )
+    default_code = "project_has_snapshots"
 
 
 # =====================================
@@ -198,7 +215,15 @@ class ProjectViewSet(viewsets.ModelViewSet):
     def perform_destroy(self, instance):
         if instance.owner_id != self.request.user.id:
             raise PermissionDenied("Only the owner can delete a project")
-        instance.delete()
+
+        
+        if Snapshot.objects.filter(project=instance).exists():
+            raise ProjectHasSnapshots()
+
+        try:
+            instance.delete()
+        except ProtectedError:
+            raise ProjectHasSnapshots()
 
 
 # =====================================

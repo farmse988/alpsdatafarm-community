@@ -1,0 +1,46 @@
+name: Feature Request
+description: Suggest a new feature or improvement for AlpsDataFarm.
+title: "[Feature]: "
+labels:
+  - enhancement
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for suggesting an improvement to AlpsDataFarm.
+        Please describe the proposed feature and the problem it would solve.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Motivation
+      description: What problem or limitation does this feature address?
+      placeholder: Describe the current limitation or use case.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe how you would like this feature to work.
+      placeholder: Explain your proposed solution.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Have you considered alternative solutions or workarounds?
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context
+      description: Add relevant examples, screenshots, workflows, or scientific use cases.
+    validations:
+      required: false

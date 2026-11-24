@@ -23,6 +23,8 @@ export const dashboardText = {
 
     confirmDelete: "Type DELETE to confirm",
 
+
+
     cancel: "Cancel",
     confirm: "Confirm",
 
@@ -52,6 +54,8 @@ export const dashboardText = {
       "Diese Aktion löscht das Projekt und alle verbundenen Daten dauerhaft.",
 
     confirmDelete: "Zum Bestätigen DELETE eingeben",
+
+    
 
     cancel: "Abbrechen",
     confirm: "Bestätigen",

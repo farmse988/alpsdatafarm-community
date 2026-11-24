@@ -1,11 +1,9 @@
 # =========================
 # Django core
 # =========================
-from django.db import models
 from django.db.models import Count
 from django.db.models.functions import TruncDate
 from django.http import HttpResponse
-from django.db.models import Q
 
 # =========================
 # DRF
@@ -17,24 +15,21 @@ from rest_framework.response import Response
 # =========================
 # Standard libs
 # =========================
-import pandas as pd
 import io
+
+import pandas as pd
 
 # =========================
 # Project apps
 # =========================
-from .services import AnalyticsQueryService
-from projects.models import Project
 from geo.models import Site
-from sampling.models import FieldSoilSample
 from lab.models import LabAnalysis
+from sampling.models import FieldSoilSample
 
-
-
+from .models import Snapshot
+from .export_rows import export_rows
 from .services import AnalyticsQueryService
-from analytics_core.snapshot_service import create_snapshot, verify_snapshot
-from analytics_core.export_rows import export_rows
-
+from .snapshot_service import create_snapshot, verify_snapshot
 
 
 # =========================
@@ -58,7 +53,6 @@ def analytics_summary(request):
 # project view
 # =========================
 
-
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def project_analytics(request):
@@ -71,7 +65,7 @@ def project_analytics(request):
             "samples": FieldSoilSample.objects.filter(
                 site__project=project
             ).count(),
-            "is_owner": project.owner_id == request.user.id
+            "is_owner": project.owner_id == request.user.id,
         }
         for project in service.projects
     ]
@@ -82,7 +76,6 @@ def project_analytics(request):
 # =========================
 # sampling view
 # =========================
-
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
@@ -102,18 +95,9 @@ def sampling_analytics(request):
     })
 
 
-
 # =========================
 # sites view
 # =========================
-
-
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
-
-from geo.models import Site
-
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
@@ -149,7 +133,7 @@ def sites(request):
             "is_owner": is_owner,
             "access": "owner" if is_owner else "shared",
             "project": s.project.name,
-            "farming_system": s.farming_system.name if s.farming_system else None
+            "farming_system": s.farming_system.name if s.farming_system else None,
         })
 
     return Response(data)
@@ -157,66 +141,13 @@ def sites(request):
 
 # =========================
 # project export view
+#
+# Rows come from export_rows(), the same function that the snapshot
+# service uses. Export endpoint and snapshots therefore share one
+# code path.
 # =========================
 
-from collections import defaultdict
-
 EXPORT_FORMATS = {"json", "csv", "xlsx"}
-EMPTY_ANALYSIS = {
-    "analysis_type": None, "method": None, "unit": None,
-    "raw_data": None, "final_data": None,
-    "analysis_date": None, "comment": None,
-}
-
-
-def _export_rows(service, project_id=None):
-    samples = service.samples
-    analyses = service.lab_results
-    if project_id is not None:
-        samples = samples.filter(site__project_id=project_id)
-        analyses = analyses.filter(field_soil_sample__site__project_id=project_id)
-
-    samples = samples.select_related(
-        "site", "site__project", "site__farming_system",
-        "depth", "soil_sample_type",
-    ).order_by("site__project_id", "site_id", "id")
-
-    by_sample = defaultdict(list)
-    for a in analyses.select_related("analysis_type").order_by("id"):
-        by_sample[a.field_soil_sample_id].append(a)
-
-    
-    rows = export_rows(service, project_id)
-
-    for s in samples:
-        base = {
-            "project": s.site.project.name,
-            "site": s.site.name,
-            "site_lat": s.site.lat,
-            "site_lng": s.site.lng,
-            "farming_system": s.site.farming_system.name if s.site.farming_system else None,
-            "sample_id": s.id,
-            "sample_type": s.soil_sample_type.name,
-            "depth": s.depth.label if s.depth else None,
-            "sampling_date": s.sampling_date,
-            "lab_id": s.lab_id,
-        }
-        found = by_sample.get(s.id)
-        if found:
-            for a in found:
-                rows.append({
-                    **base,
-                    "analysis_type": a.analysis_type.name,
-                    "method": a.analysis_type.method,
-                    "unit": a.analysis_type.unit,
-                    "raw_data": a.raw_data,
-                    "final_data": a.final_data,
-                    "analysis_date": a.date,
-                    "comment": a.comment,
-                })
-        else:
-            rows.append({**base, **EMPTY_ANALYSIS})
-    return rows
 
 
 @api_view(["GET"])
@@ -234,11 +165,11 @@ def project_export(request):
         if not raw.isdigit():
             return Response({"error": "invalid project id"}, status=400)
         project_id = int(raw)
-        # unbekannt ODER ohne Berechtigung: gleiche Antwort, kein Leak
+        # unknown OR no permission: same response, no leak
         if not service.projects.filter(pk=project_id).exists():
             return Response({"error": "project not found"}, status=404)
 
-    rows = _export_rows(service, project_id)
+    rows = export_rows(service, project_id)
 
     if export_format == "json":
         return Response({"count": len(rows), "data": rows})
@@ -264,7 +195,7 @@ def project_export(request):
     return response
 
 
-####========================
+# =========================
 # Lab analytics view
 # =========================
 
@@ -294,6 +225,9 @@ def lab_analytics(request):
     return Response(data)
 
 
+# =========================
+# Legacy exports (unchanged)
+# =========================
 
 def build_export_rows(user):
     samples = FieldSoilSample.objects.select_related(
@@ -344,9 +278,7 @@ def build_export_rows(user):
     return rows
 
 
-# =========================
 # JSON EXPORT
-# =========================
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def export_json(request):
@@ -358,9 +290,7 @@ def export_json(request):
     })
 
 
-# =========================
 # CSV EXPORT
-# =========================
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def export_csv(request):
@@ -376,9 +306,7 @@ def export_csv(request):
     return response
 
 
-# =========================
 # XLSX EXPORT (OPENPYXL ONLY)
-# =========================
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def export_xlsx(request):
@@ -401,35 +329,74 @@ def export_xlsx(request):
     )
 
 
+# =========================
+# Snapshots
+# =========================
+
+def _snapshot_payload(snap):
+    return {
+        "id": str(snap.id),
+        "project": snap.project_id,
+        "n_rows": snap.n_rows,
+        "sha256": snap.sha256,
+        "canonicalization_version": snap.canonicalization_version,
+        "created_at": snap.created_at,
+    }
 
 
-
-@api_view(["POST"])
+@api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
-def snapshot_create(request):
+def snapshot_collection(request):
+    """
+    GET  /analytics/snapshots/?project=<id>   list snapshots the user may see
+    POST /analytics/snapshots/                create a snapshot {"project": <id>}
+    """
+    if request.method == "GET":
+        service = AnalyticsQueryService(request.user)
+        qs = Snapshot.objects.filter(project__in=service.projects)
+
+        raw = request.GET.get("project")
+        if raw:
+            if not raw.isdigit():
+                return Response({"error": "invalid project id"}, status=400)
+            qs = qs.filter(project_id=int(raw))
+
+        return Response([
+            _snapshot_payload(s) for s in qs.order_by("-created_at")
+        ])
+
+    # POST: create
     project_id = request.data.get("project")
     if not project_id or not str(project_id).isdigit():
         return Response({"error": "project id required"}, status=400)
-    project_id = int(project_id)
 
-    snap = create_snapshot(user=request.user, project_id=project_id)
+    snap = create_snapshot(user=request.user, project_id=int(project_id))
     if snap is None:
         return Response({"error": "project not found"}, status=404)
 
-    return Response(
-        {
-            "id": str(snap.id),
-            "project": snap.project_id,
-            "n_rows": snap.n_rows,
-            "sha256": snap.sha256,
-            "canonicalization_version": snap.canonicalization_version,
-            "created_at": snap.created_at,
-        },
-        status=201,
-    )
+    return Response(_snapshot_payload(snap), status=201)
 
 
+@api_view(["DELETE"])
+@permission_classes([IsAuthenticated])
+def snapshot_delete(request, pk):
+    """DELETE /analytics/snapshots/<uuid>/   owner only"""
+    snap = Snapshot.objects.select_related("project").filter(pk=pk).first()
+    service = AnalyticsQueryService(request.user)
 
+    # unknown and foreign snapshots get the same answer (no leak)
+    if snap is None or not service.projects.filter(pk=snap.project_id).exists():
+        return Response({"error": "not found"}, status=404)
+
+    if snap.project.owner_id != request.user.id:
+        return Response(
+            {"error": "only the project owner can delete snapshots"},
+            status=403,
+        )
+
+    snap.file.delete(save=False)
+    snap.delete()
+    return Response(status=204)
 
 
 @api_view(["POST"])

@@ -129,9 +129,9 @@ Spatial fields use PostGIS geometries; coordinates and reference systems are sto
 | --- | --- |
 | **Name** | AlpsDataFarm Community |
 | **Developers** | AlpsDataFarm contributors |
-| **Contact** | contact@alpsdatafarm.com |
+| **Contact** | poly4at@gmail.com |
 | **First release** | TODO (year of first tagged release) |
-| **Current version** | v0.1 (see [Roadmap](#roadmap)) |
+| **Current version** | v 1.0.0 (see [Roadmap](#roadmap)) |
 | **Programming languages** | Python 3.12, TypeScript |
 | **Software required** | Docker and Docker Compose, Git; Make (recommended) |
 | **Source code** | https://github.com/farmse988/alpsdatafarm-community |
@@ -384,8 +384,12 @@ The roadmap of the hosted product is tracked separately.
 
 ## Citation
 
-If you use this software in academic work, please cite the repository. Machine-readable metadata is provided in [`CITATION.cff`](CITATION.cff); GitHub shows a **Cite this repository** button when that file is on the default branch.
+If you use this software in academic work, please cite the repository.
+Machine-readable metadata is in [`CITATION.cff`](CITATION.cff);
+GitHub shows a **Cite this repository** button when that file is on the default branch.
 
+After the archived release is published, prefer the Zenodo DOI listed in
+`CITATION.cff` / the GitHub release notes.
 
 ---
 

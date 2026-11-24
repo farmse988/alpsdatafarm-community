@@ -1,0 +1,79 @@
+name: Bug Report
+description: Report a bug or unexpected behaviour in AlpsDataFarm.
+title: "[Bug]: "
+labels:
+  - bug
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug in AlpsDataFarm.
+        Please provide as much detail as possible to help us reproduce and investigate the issue.
+
+  - type: input
+    id: version
+    attributes:
+      label: AlpsDataFarm Version
+      description: Which version are you using?
+      placeholder: "e.g. 1.0.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: Describe the problem clearly.
+      placeholder: What happened?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to Reproduce
+      description: Provide the steps required to reproduce the issue.
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behaviour
+      description: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behaviour
+      description: What happened instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Provide relevant environment information.
+      placeholder: |
+        Operating system:
+        Browser:
+        Deployment type (self-hosted / other):
+        Database:
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or Screenshots
+      description: Include relevant logs or screenshots. Remove passwords, access tokens, personal data, and other sensitive information.
+    validations:
+      required: false

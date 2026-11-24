@@ -42,16 +42,26 @@ export default function DeleteProjectModal({
       setValue("");
       onDeleted();
       onClose();
-    } catch (err: any) {
+      } catch (err: any) {
       console.error(err);
 
-      if (err?.response?.status === 403) {
+      const status = err?.response?.status;
+      const detail = err?.response?.data?.detail;
+
+      if (status === 403) {
         setError(t.deleteForbidden ?? "Forbidden");
-      } else if (err?.response?.status === 404) {
-        // Already gone — treat as success and refresh the list
+      } else if (status === 404) {
+        // Already gone: treat as success and refresh the list
         onDeleted();
         onClose();
         return;
+      } else if (status === 409) {
+        // Project has snapshots: must be deleted first
+        setError(
+          t.deleteHasSnapshots ??
+            detail ??
+            "This project has snapshots. Delete the snapshots first, then delete the project."
+        );
       } else {
         setError(t.deleteError ?? "Something went wrong.");
       }

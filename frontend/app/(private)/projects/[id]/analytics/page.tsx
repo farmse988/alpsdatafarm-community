@@ -143,8 +143,28 @@ export default function ProjectAnalyticsPage() {
           </p>
         </button>
 
+        {/* LAB ANALYSES */}
+        <button
+          onClick={() =>
+            router.push(`/projects/${projectId}/analytics/lab_directory`)
+          }
+          className="
+            w-full text-left border border-neutral-800 rounded-2xl p-6
+            hover:border-green-400 transition
+            bg-gradient-to-b from-neutral-950 to-black
+            active:scale-[0.98]
+          "
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-green-400 text-2xl">🧫</span>
 
-        
+            <span className="text-xs text-neutral-600">{t.labLabel}</span>
+          </div>
+
+          <h2 className="text-white font-semibold text-lg mt-4">{t.lab}</h2>
+
+          <p className="text-neutral-500 text-sm mt-1">{t.labDesc}</p>
+        </button>
 
       </main>
 

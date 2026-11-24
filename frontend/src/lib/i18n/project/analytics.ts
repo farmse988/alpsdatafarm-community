@@ -14,6 +14,10 @@ export const analyticsText = {
     samplesLabel: "samples →",
     samplesDesc:
       "Soil samples, depths, lab IDs & field tracking",
+
+    lab: "Lab analyses",
+    labLabel: "Open →",
+    labDesc: "View and edit laboratory analysis results",
   },
 
   de: {
@@ -31,6 +35,10 @@ export const analyticsText = {
     samplesLabel: "Proben →",
     samplesDesc:
       "Bodenproben, Tiefen, Labor-IDs & Feldtracking",
+
+    lab: "Laboranalysen",
+    labLabel: "Öffnen →",
+    labDesc: "Laborergebnisse ansehen und bearbeiten",
   },
 } as const;
 

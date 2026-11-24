@@ -7,6 +7,7 @@ import {
   Trash2,
   ShieldCheck,
   FolderOpen,
+  Fingerprint,
 } from "lucide-react";
 
 import DeleteProjectModal from "@/components/dashboard/DeleteProjectModal";
@@ -33,6 +34,7 @@ const text = {
     delete: "Delete",
     share: "Share",
     license: "License",
+    snapshots: "Snapshots",
     noCategory: "No category",
     deleteTitle: "Delete project",
     deleteWarning:
@@ -41,6 +43,7 @@ const text = {
     cancel: "Cancel",
     confirm: "Delete",
     deleteForbidden: "Only the project owner can delete this project.",
+    deleteHasSnapshots: "This project has snapshots. Delete the snapshots first, then delete the project.",
     deleteError: "Something went wrong. Please try again.",
   },
   de: {
@@ -48,6 +51,7 @@ const text = {
     delete: "Löschen",
     share: "Teilen",
     license: "Lizenz",
+    snapshots: "Snapshots",
     noCategory: "Keine Kategorie",
     deleteTitle: "Projekt löschen",
     deleteWarning:
@@ -56,9 +60,11 @@ const text = {
     cancel: "Abbrechen",
     confirm: "Löschen",
     deleteForbidden: "Nur der Projekt-Owner kann dieses Projekt löschen.",
+    deleteHasSnapshots: "Dieses Projekt hat Snapshots. Lösche zuerst die Snapshots und danach das Projekt.",
     deleteError: "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
   },
 };
+
 
 const licenseMap: Record<string, { label: string; color: string }> = {
   cc_by: { label: "CC BY", color: "border-green-500 text-green-300" },
@@ -77,7 +83,7 @@ export default function ProjectCard({
   const router = useRouter();
   const t = text[lang];
 
-  const [hover, setHover] = useState<null | "share" | "license" | "delete">(null);
+  const [hover, setHover] = useState<null | "share" | "license" | "snapshots" | "delete">(null);
   const isOwner = project.is_owner === true;
   const [deleteOpen, setDeleteOpen] = useState(false);
 
@@ -204,6 +210,34 @@ export default function ProjectCard({
               )}
             </button>
   )}
+
+      {/* SNAPSHOTS */}
+        {isOwner && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              router.push(`/projects/${project.id}/snapshots`);
+            }}
+            onMouseEnter={() => setHover("snapshots")}
+            onMouseLeave={() => setHover(null)}
+            className="
+              relative
+              w-11 h-11 flex items-center justify-center
+              rounded-xl border border-neutral-700
+              bg-neutral-900/60
+              hover:border-green-400 hover:bg-neutral-800
+              transition
+            "
+          >
+            <Fingerprint size={18} className="text-green-400" />
+
+            {hover === "snapshots" && (
+              <div className="absolute -top-9 bg-black border border-blue-500 text-xs px-2 py-1 rounded-md whitespace-nowrap">
+                {t.snapshots}
+              </div>
+            )}
+          </button>
+        )}
 
         {/* DELETE */}
         {isOwner && (
