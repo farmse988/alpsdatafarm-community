@@ -9,7 +9,7 @@ import Footer from "@/components/landing/Footer";
 import SandboxTab from "@/components/connect/SandboxTab";
 import JupyterTab from "@/components/connect/JupyterTab";
 
-// API_BASE sollte enden auf .../api/v1  (ohne trailing slash ideal)
+// API_BASE should end with .../api/v1 (without a trailing slash).
 const BACKEND_URL = API_BASE.replace(/\/+$/, "");
 
 const ENDPOINTS = [

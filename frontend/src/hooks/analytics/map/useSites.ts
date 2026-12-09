@@ -6,7 +6,7 @@ export function useSites(map: any) {
   const render = (sites: any[]) => {
     if (!map) return;
 
-    // optional: alte Marker entfernen
+    // Optionally remove the old markers.
     markers.forEach((m) => m.remove());
     markers.length = 0;
 

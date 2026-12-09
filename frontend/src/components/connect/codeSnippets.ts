@@ -1,7 +1,7 @@
 import { getBackendUrl, Environment } from "../../lib/i18n/connect/environments";
 
 export const getCodeSnippets = (env: Environment) => {
-  // BASE muss enden auf .../api/v1  (ohne trailing slash)
+  // BASE should end with .../api/v1 (without a trailing slash).
   const BASE = getBackendUrl(env).replace(/\/+$/, "");
 
   return {

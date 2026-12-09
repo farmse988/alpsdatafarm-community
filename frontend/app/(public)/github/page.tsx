@@ -26,7 +26,10 @@ const CORE_MODULES = [
     {
         name: "geo",
         icon: "🗺️",
-        desc: { en: "Sites, farming systems, map layers, INVEKOS & Bodenkarte proxy", de: "Standorte, Anbausysteme, Kartenebenen, INVEKOS & Bodenkarte" },
+        desc: {
+            en: "Sites, farming systems, map layers (INVEKOS and Bodenkarte overlays loaded by the browser)",
+            de: "Standorte, Anbausysteme, Kartenebenen (INVEKOS- und Bodenkarte-Overlays, vom Browser geladen)",
+        },
         color: "from-sky-500/10 to-transparent border-sky-500/30 text-sky-400",
     },
     {
@@ -44,7 +47,10 @@ const CORE_MODULES = [
     {
         name: "analytics_core",
         icon: "📊",
-        desc: { en: "KPI summary, super-merge export, query service", de: "KPI-Zusammenfassung, Super-Merge-Export, Abfragedienst" },
+        desc: {
+            en: "KPI summary, project-scoped analytical export (super merge), export snapshots",
+            de: "KPI-Zusammenfassung, projektbezogener Analyse-Export (Super Merge), Export-Snapshots",
+        },
         color: "from-amber-500/10 to-transparent border-amber-500/30 text-amber-400",
     },
 ];
@@ -109,17 +115,49 @@ const API_GROUPS = [
     ],
   },
   {
-    group: "Analytics",
-    icon: "📈",
-    color: "amber",
-    endpoints: [
-      { method: "GET", path: "/api/v1/analytics/summary/", desc: { en: "KPI summary", de: "KPI-Zusammenfassung" } },
-      { method: "GET", path: "/api/v1/analytics/export/", desc: { en: "Super-merge export (JSON)", de: "Super-Merge-Export (JSON)" } },
-      { method: "GET", path: "/api/v1/analytics/export/?format=csv|xlsx", desc: { en: "Export project data as CSV or XLSX", de: "Projektdaten als CSV oder XLSX exportieren" } },
-      { method: "POST", path: "/api/v1/analytics/snapshots/", desc: { en: "Create an export snapshot", de: "Einen Export-Snapshot erstellen" } },
-      { method: "POST", path: "/api/v1/analytics/snapshots/{id}/verify/", desc: { en: "Verify snapshot against the current export", de: "Snapshot mit dem aktuellen Export vergleichen" } },
-    ],
-  },
+  group: "Analytics",
+  icon: "📈",
+  color: "amber",
+  endpoints: [
+    {
+      method: "GET",
+      path: "/api/v1/analytics/summary/",
+      desc: { en: "KPI summary", de: "KPI-Zusammenfassung" },
+    },
+    {
+      method: "GET",
+      path: "/api/v1/analytics/export/?project=<id>",
+      desc: {
+        en: "Project-scoped analytical export (super merge), JSON by default",
+        de: "Projektbezogener Analyse-Export (Super Merge), standardmäßig JSON",
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/v1/analytics/export/?project=<id>&format=csv|xlsx",
+      desc: {
+        en: "Same export as CSV or XLSX",
+        de: "Derselbe Export als CSV oder XLSX",
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/v1/analytics/snapshots/",
+      desc: {
+        en: "Create a snapshot: canonicalised export payload with its SHA-256 digest",
+        de: "Snapshot erstellen: kanonisierter Export mit SHA-256-Digest",
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/v1/analytics/snapshots/{id}/verify/",
+      desc: {
+        en: "Verify the live export against the stored snapshot",
+        de: "Aktuellen Export mit dem gespeicherten Snapshot vergleichen",
+      },
+    },
+  ],
+},
 ];
 
 const METHOD_COLORS: Record<string, string> = {
@@ -131,26 +169,26 @@ const METHOD_COLORS: Record<string, string> = {
 };
 
 const STACK = [
-    { layer: "Backend", icon: "⚙️", tech: "Django + Django REST Framework", detail: "Python 3.12" },
-    { layer: "Auth", icon: "🔒", tech: "SimpleJWT", detail: "Cookie-based JWT authentication" },
-    { layer: "Frontend", icon: "⚡", tech: "Next.js 16 + TypeScript", detail: "App Router" },
-    { layer: "Styling", icon: "🎨", tech: "Tailwind CSS", detail: "Dark theme" },
-    { layer: "Maps", icon: "🗺️", tech: "MapLibre GL JS", detail: "Vector tiles" },
-    { layer: "Database", icon: "🗄️", tech: "PostgreSQL + PostGIS", detail: "via Django ORM" },
-    { layer: "Analytics", icon: "📊", tech: "Django ORM + pandas", detail: "KPIs & tabular exports" },
-    { layer: "External", icon: "🌐", tech: "INVEKOS + Bodenkarte", detail: "Austrian gov APIs" },
+  { layer: "Backend", icon: "⚙️", tech: "Django + Django REST Framework", detail: "Python 3.12" },
+  { layer: "Auth", icon: "🔒", tech: "SimpleJWT", detail: "Cookie-based JWT authentication" },
+  { layer: "Frontend", icon: "⚡", tech: "Next.js 16 + TypeScript", detail: "App Router" },
+  { layer: "Styling", icon: "🎨", tech: "Tailwind CSS", detail: "Dark theme" },
+  { layer: "Maps", icon: "🗺️", tech: "MapLibre GL JS", detail: "Vector tiles" },
+  { layer: "Database", icon: "🗄️", tech: "PostgreSQL + PostGIS", detail: "via Django ORM" },
+  { layer: "Analytics", icon: "📊", tech: "Django ORM", detail: "Application-layer export (KPIs and tables)" },
+  { layer: "External", icon: "🌐", tech: "INVEKOS, Bodenkarte, Stadia Maps", detail: "Third-party map services, loaded by the browser"},
 ];
 
 const CONTRIBUTE_STEPS = [
-    {
-        step: "01",
-        title: { en: "Fork the repository", de: "Repository forken" },
-        code: "gh repo fork farmse988/alpsdatafarm-community",
-    },
-    {
-        step: "02",
-        title: { en: "Copy environment files", de: "Umgebungsdateien kopieren" },
-        code: `cp backend/env.example backend/.env
+  {
+    step: "01",
+    title: { en: "Fork the repository", de: "Repository forken" },
+    code: "gh repo fork farmse988/alpsdatafarm-community",
+  },
+  {
+    step: "02",
+    title: { en: "Copy environment files", de: "Umgebungsdateien kopieren" },
+    code: `cp backend/env.example backend/.env
 cp frontend/env.example frontend/.env
 
 # backend/.env — SECRET_KEY, DEBUG, DB_*, ALLOWED_HOSTS
@@ -158,24 +196,28 @@ cp frontend/env.example frontend/.env
 NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
 NEXT_PUBLIC_INSTANCE_NAME=Your Data Platform
 NEXT_PUBLIC_INSTANCE_TAGLINE=Your tagline here`,
-    },
-    {
-        step: "03",
-        title: { en: "Start with Docker", de: "Mit Docker starten" },
-        code: "make build\nmake migrate\nmake superuser",
-    },
-    {
-        step: "04",
-        title: { en: "Create a feature branch", de: "Feature-Branch erstellen" },
-        code: "git checkout -b feature/your-feature-name",
-    },
-    {
-        step: "05",
-        title: { en: "Open a Pull Request", de: "Pull Request öffnen" },
-        code: "gh pr create --title 'feat: your feature' --body '...'",
-    },
+  },
+  {
+    step: "03",
+    title: { en: "Start with Docker", de: "Mit Docker starten" },
+    code: "make build\nmake migrate\nmake superuser",
+  },
+  {
+    step: "04",
+    title: { en: "Create a project category", de: "Projektkategorie anlegen" },
+    code: "# Django Admin: http://localhost:8000/admin/\n# Projects → Project categories → Add (at least one)",
+  },
+  {
+    step: "05",
+    title: { en: "Create a feature branch", de: "Feature-Branch erstellen" },
+    code: "git checkout -b feature/your-feature-name",
+  },
+  {
+    step: "06",
+    title: { en: "Open a Pull Request", de: "Pull Request öffnen" },
+    code: "gh pr create --title 'feat: your feature' --body '...'",
+  },
 ];
-
 
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
@@ -369,7 +411,7 @@ export default function GitHubPage() {
                                                         >
                                                             {ep.method}
                                                         </span>
-                                                        <code className="text-sm text-neutral-300 flex-shrink-0 w-64 truncate font-mono">
+                                                        <code className="text-sm text-neutral-300 flex-shrink-0 w-80 sm:w-96 truncate font-mono">
                                                             {ep.path}
                                                         </code>
                                                         <p className="text-neutral-500 text-xs hidden sm:block">

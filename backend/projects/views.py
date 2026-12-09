@@ -86,7 +86,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
 
     
 
-        # nur owner darf sharen
+        # Only the project owner may share the project.
         if project.owner_id != request.user.id:
             return Response({"error": "Forbidden"}, status=403)
 

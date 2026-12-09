@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
-// 🌑 DARK BASE MAP (Carto)
+// Dark base map (Carto)
 const STREET_STYLE =
   "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json";
 
-// 🌍 SATELLITE (Esri)
+// Satellite base map (Esri)
 const SATELLITE_STYLE = {
   version: 8,
   sources: {
@@ -40,13 +40,13 @@ export default function SiteMap({
 
   const [layer, setLayer] = useState<"dark" | "satellite">("dark");
 
-  // ✅ INIT MAP (DARK DEFAULT)
+  // Initialise the map with the dark style by default.
   useEffect(() => {
     if (!mapContainer.current || mapRef.current) return;
 
     const map = new maplibregl.Map({
       container: mapContainer.current,
-      style: STREET_STYLE, // 👈 DEFAULT NOW STREET
+      style: STREET_STYLE, // Default to the street map.
       center: [10.0, 47.0],
       zoom: 5,
     });
@@ -73,7 +73,7 @@ export default function SiteMap({
     };
   }, []);
 
-  // 🔄 SWITCH LAYERS SAFE
+  // Switch layers safely.
   useEffect(() => {
     if (!mapRef.current) return;
 

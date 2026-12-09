@@ -112,7 +112,7 @@ export default function SampleDirectoryPage() {
         setFiltered(data);
       })
       .catch(() => {
-        // Fallback falls Route ohne /sampling-Prefix gemountet ist
+        // Fallback for routes mounted without the /sampling prefix.
         api
           .get("/samples/", { params: { project: projectId } })
           .then((res) => {

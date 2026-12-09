@@ -59,7 +59,7 @@ export default function SitesDirectoryPage() {
         const projectSites = data.filter(
           (site: Site) =>
             String(site.project) === String(projectId) ||
-            // falls API project als Objekt/Name liefert: zusätzlich project_id prüfen
+            // If the API provides project as an object or name, also check project_id.
             String((site as any).project_id) === String(projectId)
         );
         setSites(projectSites);

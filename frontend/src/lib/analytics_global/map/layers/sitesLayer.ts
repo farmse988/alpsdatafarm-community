@@ -7,13 +7,13 @@ const L_POINT = "sites-point";
 
 export const EMPTY_FC = { type: "FeatureCollection", features: [] } as any;
 
-// Event-Handler nur einmal pro Map-Instanz binden
+// Bind event handlers only once per map instance.
 const bound = new WeakSet<object>();
 
 export function ensureSitesLayer(map: any, data: any) {
   if (!map || !map.isStyleLoaded()) return;
 
-  // Source nur einmal anlegen, danach nur Daten austauschen
+  // Create the source once, then replace its data.
   const src = map.getSource(SOURCE);
   if (src) {
     src.setData(data);
@@ -79,7 +79,7 @@ export function ensureSitesLayer(map: any, data: any) {
   if (bound.has(map)) return;
   bound.add(map);
 
-  // Cluster-Klick: hineinzoomen
+  // Zoom in on cluster clicks.
   map.on("click", L_CLUSTER, async (e: any) => {
     const f = e.features?.[0];
     if (!f) return;
@@ -87,7 +87,7 @@ export function ensureSitesLayer(map: any, data: any) {
     map.easeTo({ center: f.geometry.coordinates, zoom });
   });
 
-  // Einzelpunkt-Klick: Popup ohne innerHTML (kein XSS durch Site-Namen)
+  // Show a single-site popup without innerHTML to avoid XSS through site names.
   map.on("click", L_POINT, (e: any) => {
     const f = e.features?.[0];
     if (!f) return;
@@ -122,7 +122,7 @@ export function ensureSitesLayer(map: any, data: any) {
   }
 }
 
-// Führt fn aus, sobald der Style geladen ist (auch nach Basemap-Wechsel)
+// Run fn once the style is loaded, including after a basemap switch.
 export function whenStyleReady(map: any, fn: () => void) {
   if (map.isStyleLoaded()) {
     fn();

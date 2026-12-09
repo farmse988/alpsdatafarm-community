@@ -28,7 +28,7 @@ class ProjectTests(TestCase):
         # auth
         self.client.force_authenticate(user=self.owner)
 
-        # category → WICHTIG: Feldname ggf. anpassen!
+        # Category fixture; keep this field name aligned with the project model.
         self.category = ProjectCategory.objects.create(
             key="soil",
             label="Soil Monitoring"

@@ -41,7 +41,7 @@ export function addInvekosLayer(map: any, data: any) {
         },
     });
 
-    // 🧠 EVENTS NUR 1x BINDEN
+    // Bind events only once.
     if (!clickBound) {
         clickBound = true;
 

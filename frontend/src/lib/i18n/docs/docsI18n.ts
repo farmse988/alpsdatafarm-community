@@ -22,7 +22,7 @@ export const docsI18n = {
         badge: "Getting Started",
         title: "Introduction",
         description:
-          "AlpsDataFarm is a self-hostable, open-source data platform for soil and agricultural research. It connects projects, field sampling, lab results and geospatial data, with analytics and reproducible data exports.",
+          "AlpsDataFarm is a self-hostable, open-source data platform for soil and agricultural research. It links projects, sites, field samples and laboratory measurements and serves project-scoped analytical exports through a REST API. Exports can be stored as snapshots and checked later with a SHA-256 digest.",
         cards: [
           { icon: "📍", title: "Sites & Projects", desc: "Organize your research into projects with geo-referenced sites." },
           { icon: "🧪", title: "Lab Analytics", desc: "Track soil samples through lab analysis workflows." },
@@ -42,8 +42,8 @@ export const docsI18n = {
             term: "Project",
             color: "border-green-700 bg-green-950/20",
             badge: "bg-green-900 text-green-300",
-            desc: "A Project is the top-level container for your research. It groups Sites, has an owner and can be shared with project members. Projects also store visibility and data-license settings.",
-            fields: ["name", "category", "owner", "visibility"],
+            desc: "A Project is the top-level container for your research. It groups Sites, has an owner and can be shared with project members. Projects also store visibility and data-license settings (intended reuse conditions; they do not by themselves publish data).",
+            fields: ["name", "category", "owner", "visibility", "data_license"],
           },
           {
             term: "Site",
@@ -88,7 +88,7 @@ export const docsI18n = {
           { step: "03", title: "Record Soil Samples", desc: "For each site, record field soil samples with depth horizon, sample type and sampling date.", color: "text-purple-400 border-purple-800" },
           { step: "04", title: "Select Analysis Type", desc: "Choose the lab analysis method (e.g. root washing, carbon combustion). Create new types or use shared public ones.", color: "text-amber-400 border-amber-800" },
           { step: "05", title: "Enter Lab Results", desc: "Input raw and final measurement values, measurement date and optional comments.", color: "text-cyan-400 border-cyan-800" },
-          { step: "06", title: "Analyze & Export", desc: "Use the analytics views or export a project as JSON, CSV or XLSX via /api/v1/analytics/export/?project=<id>&format=<json|csv|xlsx>. Create a snapshot and verify its SHA-256 hash later to check whether the export data changed.", color: "text-rose-400 border-rose-800" },
+          { step: "06", title: "Analyze & Export", desc: "Use the analytics views or export a project via /api/v1/analytics/export/?project=<id>&format=<json|csv|xlsx>. Create a snapshot (canonicalised payload + SHA-256) and verify it later against the live export to detect whether the exported data changed.", color: "text-rose-400 border-rose-800" },
         ],
       },
       datamodel: {
@@ -159,7 +159,7 @@ export const docsI18n = {
         group: "reference" as const,
         badge: "Reference",
         title: "Geo & Mapping",
-        description: "Sites store latitude and longitude. GET /api/v1/sites/ supports ?bbox=west,south,east,north in WGS84 longitude/latitude order and returns matching sites without pagination. The interactive map offers Stadia Maps base styles and external INVEKOS and Bodenkarte overlays; these external services are fetched directly by the browser.",
+        description: "Sites store latitude and longitude. GET /api/v1/sites/ supports ?bbox=west,south,east,north in WGS84 longitude/latitude order and returns matching sites without pagination. The interactive map offers Stadia Maps base styles and external INVEKOS and Bodenkarte overlays; these external services are fetched directly by the browser. When users open the map, their browser requests tiles and features from those third-party services.",
         boxes: [
           { label: "Base Layers", items: ["Light", "Satellite", "Terrain", "Dark (Stadia Maps)"] },
           { label: "Thematic Overlays", items: ["Bodentypengruppe", "Bodentyp", "Ackerland- und Grünlandeignung", "Humusgehalt", "Bodenreaktion", "Gründigkeit"] },
@@ -240,7 +240,7 @@ export const docsI18n = {
         badge: "Erste Schritte",
         title: "Einführung",
         description:
-          "AlpsDataFarm ist eine selbst hostbare Open-Source-Datenplattform für Boden- und Agrarforschung. Sie verbindet Projekte, Feldprobenahme, Laborergebnisse und Geodaten mit Analytics und reproduzierbaren Datenexporten.",
+        "AlpsDataFarm ist eine selbst hostbare Open-Source-Datenplattform für Boden- und Agrarforschung. Sie verknüpft Projekte, Standorte, Feldproben und Labormessungen und liefert projektbezogene Analyse-Exporte über eine REST-API. Exporte können als Snapshots gespeichert und später per SHA-256-Digest geprüft werden.",
         cards: [
           { icon: "📍", title: "Standorte & Projekte", desc: "Forschung in Projekten mit georeferenzierten Standorten organisieren." },
           { icon: "🧪", title: "Laboranalytik", desc: "Bodenproben durch Labor-Workflows verfolgen." },
@@ -260,8 +260,8 @@ export const docsI18n = {
             term: "Projekt",
             color: "border-green-700 bg-green-950/20",
             badge: "bg-green-900 text-green-300",
-            desc: "Ein Projekt ist der übergeordnete Container für die Forschung. Es gruppiert Standorte, hat einen Eigentümer und kann mit Projektmitgliedern geteilt werden. Projekte speichern außerdem Sichtbarkeits- und Datenlizenz-Einstellungen.",
-            fields: ["name", "category", "owner", "visibility"],
+            desc: "Ein Projekt ist der übergeordnete Container für die Forschung. Es gruppiert Standorte, hat einen Eigentümer und kann mit Projektmitgliedern geteilt werden. Projekte speichern außerdem Sichtbarkeit und Datenlizenz (beabsichtigte Nachnutzung; sie veröffentlichen die Daten nicht selbst).",
+            fields: ["name", "category", "owner", "visibility", "data_license"],
           },
           {
             term: "Standort (Site)",
@@ -306,7 +306,7 @@ export const docsI18n = {
           { step: "03", title: "Bodenproben erfassen", desc: "Für jeden Standort Bodenproben mit Tiefenhorizont, Probentyp und Entnahmedatum erfassen.", color: "text-purple-400 border-purple-800" },
           { step: "04", title: "Analysetyp auswählen", desc: "Labormethode auswählen (z.B. Wurzelwaschung, Kohlenstoffverbrennung). Neue Typen anlegen oder öffentliche nutzen.", color: "text-amber-400 border-amber-800" },
           { step: "05", title: "Laborergebnisse eingeben", desc: "Roh- und Endmesswerte, Messdatum und optionale Kommentare eingeben.", color: "text-cyan-400 border-cyan-800" },
-          { step: "06", title: "Analysieren & Exportieren", desc: "Analytics-Ansichten nutzen oder ein Projekt über /api/v1/analytics/export/?project=<id>&format=<json|csv|xlsx> exportieren. Einen Snapshot erstellen und später per SHA-256-Prüfung nachvollziehen, ob sich die Exportdaten geändert haben.", color: "text-rose-400 border-rose-800" },
+          { step: "06", title: "Analysieren & Exportieren", desc: "Analytics-Ansichten nutzen oder ein Projekt über /api/v1/analytics/export/?project=<id>&format=<json|csv|xlsx> exportieren. Einen Snapshot anlegen (kanonisierter Payload + SHA-256) und später gegen den aktuellen Export prüfen, ob sich die Exportdaten geändert haben.", color: "text-rose-400 border-rose-800" },
         ],
       },
       datamodel: {
@@ -377,7 +377,7 @@ export const docsI18n = {
         group: "reference" as const,
         badge: "Referenz",
         title: "Geo & Karte",
-        description: "Standorte speichern Breiten- und Längengrad. GET /api/v1/sites/ unterstützt ?bbox=west,south,east,north in WGS84-Reihenfolge (Längen-/Breitengrad) und gibt passende Standorte ungepaginiert zurück. Die interaktive Karte bietet Stadia-Maps-Grundkarten und externe INVEKOS- und Bodenkarte-Overlays; diese externen Dienste werden direkt vom Browser geladen.",
+        description: "Standorte speichern Breiten- und Längengrad. GET /api/v1/sites/ unterstützt ?bbox=west,south,east,north in WGS84-Reihenfolge (Längen-/Breitengrad) und gibt passende Standorte ungepaginiert zurück. Die interaktive Karte bietet Stadia-Maps-Grundkarten und externe INVEKOS- und Bodenkarte-Overlays; diese externen Dienste werden direkt vom Browser geladen. Beim Öffnen der Karte sendet der Browser Anfragen an diese Drittanbieter-Dienste.",
         boxes: [
           { label: "Grundkarten", items: ["Light", "Satellit", "Gelände", "Dunkel (Stadia Maps)"] },
           { label: "Thematische Overlays", items: ["Bodentypengruppe", "Bodentyp", "Ackerland- und Grünlandeignung", "Humusgehalt", "Bodenreaktion", "Gründigkeit"] },

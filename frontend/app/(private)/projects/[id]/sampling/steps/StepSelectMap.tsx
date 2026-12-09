@@ -32,7 +32,7 @@ export default function StepSelectMap({
       sites.forEach((site) => {
         if (!site.lat || !site.lng) return;
 
-        // 👉 Popup Content
+        // Popup content
         const popupNode = document.createElement("div");
         popupNode.className = "text-black text-sm";
 
@@ -55,7 +55,7 @@ export default function StepSelectMap({
           offset: 25,
         }).setDOMContent(popupNode);
 
-        // 👉 Marker
+        // Marker
         const marker = new maplibregl.Marker()
           .setLngLat([site.lng, site.lat])
           .setPopup(popup)

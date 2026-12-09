@@ -77,7 +77,7 @@ def private_other_analysis_type(db, other_user, private_other_device):
     )
 
 
-# FieldSoilSample für LabAnalysis
+# FieldSoilSample used by LabAnalysis.
 @pytest.fixture
 def category(db):
     return ProjectCategory.objects.create(key="soil", label="Soil Monitoring")

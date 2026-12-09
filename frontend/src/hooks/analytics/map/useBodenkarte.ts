@@ -45,16 +45,16 @@ export function useBodenkarte(map: maplibregl.Map | null) {
     style.layers?.forEach((layer: any, i: number) => {
       if (!layer["source-layer"]) return;
 
-      // 👉 COLOR SAFE EXTRACT
+      // Safely extract a usable color.
       let color =
         layer.paint?.["fill-color"] ||
         layer.paint?.["line-color"] ||
         null;
 
-      // 👉 skip if no usable color
+      // Skip if no usable color is available.
       if (!color || typeof color !== "string") return;
 
-      // 👉 LABEL FIX (wichtiger!)
+      // Preserve a usable label for the legend.
       const label =
         layer.id ||
         layer["source-layer"] ||

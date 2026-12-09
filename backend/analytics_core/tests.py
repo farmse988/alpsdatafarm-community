@@ -48,7 +48,7 @@ class AnalyticsQueryServiceTests(TestCase):
 		LabAnalysis.objects.create(field_soil_sample=self.sample_access, analysis_type=atype, raw_data=2.0, final_data=2.1, date="2024-01-06")
 		LabAnalysis.objects.create(field_soil_sample=self.sample_member, analysis_type=atype, raw_data=3.0, final_data=3.1, date="2024-01-07")
 
-		# Projekt OHNE jeden Zugriff für self.user
+		# Project with no access for self.user.
 		self.foreign_project = Project.objects.create(name="foreign_proj", category=cat, owner=other)
 		self.site_foreign = Site.objects.create(name="s_foreign", project=self.foreign_project, location=Point(9.2, 9.1, srid=4326), farming_system=fs)
 		self.sample_foreign = FieldSoilSample.objects.create(site=self.site_foreign, soil_sample_type=st, sampling_date="2024-01-04", lab_id=4)

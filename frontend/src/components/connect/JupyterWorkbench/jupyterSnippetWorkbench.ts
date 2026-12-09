@@ -3,7 +3,7 @@ const BACKEND_URL = (
 ).replace(/\/+$/, "");
 
 function asList(expr: string) {
-  // Hinweis in Notebooks: DRF kann Liste oder { results: [...] } liefern
+  // Note for notebooks: DRF may return a list or { results: [...] }.
   return expr;
 }
 
@@ -118,7 +118,7 @@ else:
       {
         type: "code",
         label: "6. Geo — Sites auf Karte",
-        content: `# Spalten ggf. anpassen: lat/lng oder latitude/longitude
+        content: `# Adjust columns as needed: lat/lng or latitude/longitude
 lat_col = "lat" if "lat" in sites.columns else "latitude"
 lng_col = "lng" if "lng" in sites.columns else "longitude"
 
@@ -239,7 +239,7 @@ print(result)`,
         label: "6. Geo — Sites auf Karte",
         content: `library(leaflet)
 
-# Spalten ggf. anpassen
+# Adjust columns as needed.
 lng_col <- if ("lng" %in% names(sites)) "lng" else "longitude"
 lat_col <- if ("lat" %in% names(sites)) "lat" else "latitude"
 

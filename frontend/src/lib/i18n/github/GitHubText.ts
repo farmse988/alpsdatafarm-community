@@ -4,12 +4,11 @@ export const GitHubText = {
         license: "Apache License 2.0",
         heroTitle1: "AlpsDataFarm is",
         heroTitle2: "open at its core.",
-        heroDesc:
-            "The platform infrastructure — data models, REST API, geo integrations, lab workflows — is fully open source under the Apache License 2.0. Build on it, fork it, self-host it.",
+        heroDesc: "The open core — data models, REST API, laboratory workflows and project-scoped analytical exports with snapshot verification — is open source under the Apache License 2.0. Self-host it, build on it, fork it. Hosted-beta features are not part of this repository.",
         viewGitHub: "View on GitHub",
         readDocs: "Read the Docs →",
         coreTitle: "Open Source Core",
-        coreDesc: "The repository includes these working modules; self-host and adapt them under Apache 2.0.",
+        coreDesc: "The repository includes these modules of the open core; self-host and adapt them under Apache 2.0.",
         apiTitle: "Core API Reference",
         apiDesc: "Selected endpoints implemented by this repository. See the API root and in-app guides for the full route details.",
         stackTitle: "Tech Stack",
@@ -18,7 +17,7 @@ export const GitHubText = {
         roadmapTitle: "Roadmap",
         ctaTitle: "Build with us",
         ctaDesc:
-            "AlpsDataFarm is built for soil scientists, agronomists, farmers and environmental reporting workflows. From field to policy — we turn field data into decisions.",
+            "AlpsDataFarm is built for soil and agricultural research groups that need linked field and laboratory records and verifiable analytical exports.",
         starGitHub: "Star on GitHub ⭐",
         openIssue: "Open an Issue",
         discussions: "Discussions",
@@ -34,11 +33,11 @@ export const GitHubText = {
         heroTitle1: "AlpsDataFarm ist",
         heroTitle2: "offen in seinem Kern.",
         heroDesc:
-            "Die Plattform-Infrastruktur — Datenmodelle, REST API, Geo-Integrationen, Labor-Workflows — ist vollständig Open Source unter der Apache 2.0 Lizenz. Aufbauen, forken, selbst hosten.",
+            "Der Open Core — Datenmodelle, REST-API, Laborworkflows und projektbezogene Analyse-Exporte mit Snapshot-Verifikation — ist unter der Apache License 2.0 quelloffen. Selbst hosten, darauf aufbauen, forken. Funktionen der gehosteten Beta sind nicht Teil dieses Repositorys.",
         viewGitHub: "Auf GitHub ansehen",
         readDocs: "Dokumentation →",
         coreTitle: "Open-Source-Kern",
-        coreDesc: "Das Repository enthält diese funktionsfähigen Module; Selbsthosting und Anpassung unter Apache 2.0.",
+        coreDesc: "Das Repository enthält diese Module des Open Core; unter Apache 2.0 selbst hostbar und anpassbar.",
         apiTitle: "Core API Referenz",
         apiDesc:
             "Ausgewählte Endpunkte, die in diesem Repository implementiert sind. Die vollständigen Routen stehen am API-Einstieg und in den Anleitungen der App.",
@@ -48,7 +47,7 @@ export const GitHubText = {
         roadmapTitle: "Roadmap",
         ctaTitle: "Baue mit uns",
         ctaDesc:
-            "AlpsDataFarm wurde für Bodenwissenschaftler, Agronomen, Landwirte und Umweltberichterstattungs-Workflows entwickelt. Vom Feld bis zur Politik — wir machen Felddaten zu Entscheidungen.",
+            "AlpsDataFarm richtet sich an Forschungsgruppen in Boden- und Agrarwissenschaften, die verknüpfte Feld- und Labordaten sowie überprüfbare Analyse-Exporte benötigen.",
         starGitHub: "Auf GitHub ⭐ markieren",
         openIssue: "Issue eröffnen",
         discussions: "Diskussionen",

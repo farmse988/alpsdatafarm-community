@@ -205,8 +205,8 @@ class TestSiteBbox:
         assert [s["name"] for s in r.data] == ["B"]
 
     @pytest.mark.parametrize("bbox", [
-        "1,2,3",              # nur drei Werte
-        "nan,0,1,1",          # nicht endlich
+        "1,2,3",              # Three valid values
+        "nan,0,1,1",          # Invalid: not finite
         "inf,0,1,1",
         "14.0,47.0,13.0,48.0",  # west > east
         "13.0,48.0,14.0,47.0",  # south > north

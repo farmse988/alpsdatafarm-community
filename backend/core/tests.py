@@ -57,10 +57,10 @@ class CoreAuthTests(TestCase):
         r = self._login()
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.data["status"], "ok")
-        # Tokens dürfen NICHT im Body stehen
+        # Tokens must not be included in the response body.
         self.assertNotIn("access", r.data)
         self.assertNotIn("refresh", r.data)
-        # sondern als HttpOnly-Cookies
+        # The values should be stored in HttpOnly cookies instead.
         self.assertIn("access", r.cookies)
         self.assertIn("refresh", r.cookies)
         self.assertTrue(r.cookies["access"]["httponly"])

@@ -16,7 +16,7 @@ import {
   EMPTY_FC,
 } from "@/lib/analytics_global/map/layers/sitesLayer";
 
-// API-Antwort (Liste oder paginiert) -> GeoJSON
+// Convert API responses (list or paginated) to GeoJSON.
 const toGeoJSON = (data: any) => {
   const list = data?.results ?? data ?? [];
   return {
@@ -39,7 +39,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 export default function MapView() {
   const [map, setMap] = useState<any>(null);
 
-  const [sites, setSites] = useState<any[]>([]); // nur Sites im aktuellen Ausschnitt
+  const [sites, setSites] = useState<any[]>([]); // Sites in the current viewport only
   const [showInvekos, setShowInvekos] = useState(false);
   const [invekosYear, setInvekosYear] = useState("2024_2");
 
@@ -58,14 +58,14 @@ export default function MapView() {
   const sitesAbort = useRef<AbortController | null>(null);
 
   // ---------------------------
-  // Sites: sofort laden, danach bei jeder Kartenbewegung (nur Ausschnitt)
+  // Load sites immediately, then reload them after each map move within the viewport.
   // ---------------------------
   useEffect(() => {
     if (!map) return;
     let timer: ReturnType<typeof setTimeout>;
 
     const load = async () => {
-      sitesAbort.current?.abort(); // alte Anfrage verwerfen
+      sitesAbort.current?.abort(); // Discard the previous request.
       const ctrl = new AbortController();
       sitesAbort.current = ctrl;
 
@@ -94,7 +94,7 @@ export default function MapView() {
       timer = setTimeout(load, 250); // Debounce
     };
 
-    load(); // sofort, ohne auf Style oder "load" zu warten
+    load(); // Load immediately without waiting for the style or "load" event.
     map.on("moveend", schedule);
 
     return () => {
@@ -104,7 +104,7 @@ export default function MapView() {
     };
   }, [map]);
 
-  // Layer bei jedem Style-Wechsel automatisch wiederherstellen
+  // Restore layers automatically after every style switch.
   useEffect(() => {
     if (!map) return;
     return bindSitesLayer(map, () => sitesGeoJSON.current);

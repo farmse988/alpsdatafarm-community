@@ -59,5 +59,5 @@ class UserTests(TestCase):
             {"email": "test@example.com"},
         )
 
-        # weil nicht authentifiziert → 401 oder 403
+        # An unauthenticated request should return 401 or 403.
         self.assertIn(response.status_code, [401, 403])

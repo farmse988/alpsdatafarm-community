@@ -1,4 +1,4 @@
-// teilt die Karte in Grid-Zellen (z.B. für Tile Cache später)
+// Split the map into grid cells for tile caching.
 
 export function getBboxGrid(bounds: any, gridSize = 2) {
   const west = bounds.getWest();

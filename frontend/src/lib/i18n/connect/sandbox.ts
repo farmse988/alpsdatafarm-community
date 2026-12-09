@@ -18,6 +18,6 @@ export const sandboxText = {
     install: "Installation",
     installPython: "pip install requests pandas",
     installR: 'install.packages(c("httr", "jsonlite", "dplyr"))',
-    installCurl: "brew install jq  # für JSON formatting",
+    installCurl: "brew install jq  # for JSON formatting",
   },
 };
