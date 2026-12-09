@@ -72,3 +72,4 @@ stopifnot(length(unique(raw_hash)) == 1L,
           length(unique(live_digest)) == 1L,
           result$equals_snapshot)
 message("03 done")
+

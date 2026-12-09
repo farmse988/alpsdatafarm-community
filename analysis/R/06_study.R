@@ -44,8 +44,8 @@ summary_tab <- res |>
             share_beyond_2sd_noise = mean(abs(RMSE - base_mean) > 2 * base_sd),
             .groups = "drop")
 print(summary_tab)
-write.csv(summary_tab, "perturbation_summary.csv", row.names = FALSE)
-write.csv(res, "perturbation_runs.csv", row.names = FALSE)
+write.csv(summary_tab, "../results/perturbation_summary.csv", row.names = FALSE)
+write.csv(res, "../results/perturbation_runs.csv", row.names = FALSE)
 
 # --- C. Naive file hash vs canonical hash --------------------------------------------
 raw <- paste(readLines("../results/export_raw.json", warn = FALSE, encoding = "UTF-8"), collapse = "\n")
