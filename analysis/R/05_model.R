@@ -1,7 +1,9 @@
 # model.R -- SOC modelling from the project-scoped API export
-# UNTESTED SKETCH: based on your console session; run and check the numbers.
 
-library(httr); library(ggplot2); library(ggpubr)
+library(httr)
+library(ggplot2)
+library(ggpubr)
+library(jsonlite)
 source("model_core.R")
 
 # --- 0. Config -----------------------------------------------------------------
@@ -16,26 +18,35 @@ stop_for_status(POST(paste0(BASE, "/auth/login/"),
                      body = list(email = EMAIL, password = PASSWORD),
                      encode = "json", handle = s))
 
-# --- 1. Export + data-state hash -------------------------------------------------
+
+
+
+# --- 1. Export (exact API bytes) and server-side data-state digest -----------
 r <- GET(paste0(BASE, "/analytics/export/"), query = list(project = PROJECT_ID), handle = s)
 stop_for_status(r)
-export_txt <- content(r, as = "text", encoding = "UTF-8")
-writeLines(export_txt, "export_raw.json")          # CHANGED: keep the exact payload
-export_sha256 <- sha256_str(canonical_data_json(export_txt))
-
-payload  <- fromJSON(export_txt)
+writeBin(content(r, as = "raw"), "../results/export_raw.json")
+payload  <- fromJSON(content(r, as = "text", encoding = "UTF-8"))
 n_export <- if (!is.null(payload$count)) payload$count else nrow(payload$data)
-message("Export rows: ", n_export, " | SHA-256: ", export_sha256)
 
-# CHANGED: compare with the platform. Create a snapshot of project PROJECT_ID in the
-# UI (or API) NOW and check that its digest equals export_sha256. If it does, the R
-# code reproduces the server digest (cross-language verification). If not, report it.
+# A snapshot of the unchanged project gives the canonical SHA-256 digest (c1)
+snap <- content(POST(paste0(BASE, "/analytics/snapshots/"),
+                     body = list(project = PROJECT_ID), encode = "json", handle = s),
+                as = "parsed")
+export_sha256 <- snap$sha256
+message("Export rows: ", n_export, " | SHA-256 (c1): ", export_sha256)
 
-# --- 2. Prepare, folds ---------------------------------------------------------------
+# --- 2. Prepare, folds ---------------------------------------------------------
 df <- prepare_export(as.data.frame(payload$data))
-df <- make_folds(df)                                 # folds fixed from here on
-saveRDS(df, "export_df.rds")
+df <- make_folds(df)
+saveRDS(df, "../results/export_df.rds")
 message("Modelling rows: ", nrow(df))
+message("Spatial blocks: ", length(unique(df$block)))
+for (nm in names(FORMULAS)) {
+  d <- df; d$soc_log <- log1p(d$soc)
+  message(nm, ": p = ", ncol(model.matrix(FORMULAS[[nm]], d)) - 1)
+}
+
+
 
 # --- 3. Models: fixed hyperparameters, no tuning ---------------------------------
 MTRY <- default_mtry(df)                             # CHANGED (was tuneGrid 1:3 / 2:4)
@@ -85,7 +96,7 @@ p_final <- ggarrange(p_a, p_b, labels = c("a)", "b)"),
                      ncol = 2, align = "hv", common.legend = TRUE, legend = "right")
 print(p_final)
 
-ggsave("fig_soc_model_ab.pdf", p_final, width = 300, height = 120, units = "mm", device = cairo_pdf)
+ggsave("../results/fig_soc_model_ab.pdf", p_final, width = 300, height = 120, units = "mm", device = cairo_pdf)
 
 message(sprintf(paste0(
   "SOC modelling from the project-scoped API export (n = %d; SHA-256 = %s). ",

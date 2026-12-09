@@ -1,14 +1,16 @@
-# Scale evaluation scripts (paper Section 5.4–5.5)
+# Evaluation scripts (manuscript Sections 5.4-5.5)
 
-R scripts that reproduce the AlpsDataFarm pipeline evaluation described in the
-manuscript: prepare an open soil-organic-carbon compilation as workload, ingest
-it through the authenticated REST API, verify export repeatability and snapshot
-integrity, and run a spatial-block modelling demonstration driven solely by the
-API export.
+Scripts that reproduce the AlpsDataFarm evaluation described in the manuscript:
+an open soil-organic-carbon compilation is used as a pipeline workload. It is
+ingested through the authenticated REST API, and the project-scoped export is
+checked for repeatability, snapshot verification and serialisation invariance.
+A spatial-block random-forest demonstration and a perturbation study use only
+the API export.
 
-**Workload:** open SOC compilation associated with Sun et al. (2026) (CC BY 4.0).  
-Used **only** as a pipeline workload — no scientific claims are made about the
-underlying measurements.
+**Workload:** open SOC compilation (Sun et al., 2026a,b; CC BY 4.0), used only
+as a pipeline workload. No scientific claims are made about its measurements.
+
+All outputs are written to `analysis/results/`.
 
 ---
 
@@ -16,15 +18,15 @@ underlying measurements.
 
 ### Platform
 
-- AlpsDataFarm open-source core running locally (Docker):
+AlpsDataFarm open-source core running locally:
 
-  ```bash
-  make build
-  make migrate
-  make up
-  ```
+```bash
+make build
+make migrate
+make up
+```
 
-- API base URL (default): `http://localhost:8000/api/v1`
+Default API base URL: `http://localhost:8000/api/v1`
 
 ### R packages
 
@@ -35,24 +37,32 @@ install.packages(c(
 ))
 ```
 
-Optional for maps in exploratory notebooks: `sf`, `leaflet`.
+### Python (only for `analysis/table8_serialisations.py`)
+
+Python 3 (standard library only). The script loads the platform's own
+canonicalisation from `backend/analytics_core/canonical.py`.
+
+### Working directory
+
+Run the R scripts from `analysis/R`:
+
+```r
+setwd("analysis/R")
+```
+
+Relative paths (`../results`, `../export_raw.json`) assume this directory.
 
 ### Credentials
 
-Set environment variables. **Never commit real passwords.**
+Set environment variables in the session. **Never commit real credentials.**
 
 ```r
-# Option A — interactive session (local only; placeholders in any tracked file)
 Sys.setenv(
-  ADF_API_BASE = "http://localhost:8000/api/v1",
-  ADF_EMAIL    = "your@email",
-  ADF_PASSWORD = "your-password"
+  ADF_API_BASE   = "http://localhost:8000/api/v1",
+  ADF_EMAIL      = "your@email",
+  ADF_PASSWORD   = "your-password",
+  ADF_PROJECT_ID = "<id printed by 02_ingest.R>"
 )
-
-# Option B — project-local .Renviron (must be gitignored)
-# ADF_API_BASE=http://localhost:8000/api/v1
-# ADF_EMAIL=...
-# ADF_PASSWORD=...
 ```
 
 | Variable | Required | Description |
@@ -60,10 +70,89 @@ Sys.setenv(
 | `ADF_API_BASE` | no | Default `http://localhost:8000/api/v1` |
 | `ADF_EMAIL` | yes | Login email |
 | `ADF_PASSWORD` | yes | Login password |
-| `ADF_PROJECT_ID` | after ingest | Evaluation project id from `02_ingest.R` |
+| `ADF_PROJECT_ID` | from 03 onwards | Evaluation project id |
+| `ADF_POCMAOC_PATH` | no | Path to the compilation workbook (see below) |
 
-`env_session.R` in this folder is a **template with placeholders only**.  
-A local copy that contains real credentials must be listed in `.gitignore`.
+`env_session.R.example` is a template with placeholders only. Copy it to
+`env_session.R` (gitignored) for local use.
+
+---
+
+## Scripts
+
+Run in this order. Steps 01-06 and the Python script are all part of the
+evaluation path of the manuscript.
+
+| Step | Script | Purpose | Manuscript |
+|------|--------|---------|------------|
+| 1 | `01_prepare.R` | Read the workbook; unique coordinates become sites (1 969); sample plan (3 284) | 5.4.1 |
+| 2 | `02_ingest.R` | Ingest project, farming systems, sites, samples and SOC analyses via the API (sources `01_prepare.R`) | 5.4.1 |
+| 3 | `03_hash_export_time.R` | Ten consecutive exports: hash of the raw response bytes, server-side canonical digest, wall-clock time | 5.5 |
+| 4 | `04_snapshot.R` | Snapshot, verify (match), change one value by 0.001, verify (mismatch), restore, verify (match) | 5.5 |
+| 5 | `05_model.R` | Export, spatial block cross-validation, Table 7, Fig. 4; saves `../export_raw.json` | 5.4.3 |
+| 6 | `06_study.R` | Seed baseline and perturbation study (Table 9); needs `05_model.R` first | 5.5.2 |
+| - | `../table8_serialisations.py` | Same export in four serialisations: file hashes differ, canonical digest does not (Table 8) | 5.5.1 |
+| - | `model_core.R` | Shared modelling helpers (sourced by 05 and 06) | |
+
+Run the Python script from the repository root, after `05_model.R` has written
+`analysis/results/export_raw.json`:
+
+```bash
+python3 analysis/table8_serialisations.py
+```
+
+**Side effects on the instance.** Steps 3, 4 and 5 each create a snapshot of the
+project. Step 4 changes one laboratory value and restores it before finishing.
+Delete surplus snapshots in the web interface if needed.
+
+---
+
+## Input data
+
+Obtain the compilation workbook (`POCMAOC-final.xlsx`) from the public Figshare
+deposit cited as Sun et al. (2026b) in the manuscript (Data availability).
+Place it at `paper_data_set/POCMAOC-final.xlsx` or set `ADF_POCMAOC_PATH`.
+Sheets used: Environmental factors, SOC, publications.
+
+The compilation is **not redistributed** with this repository.
+
+---
+
+## Expected results (developer workstation, local Docker)
+
+Values from the runs used for the manuscript. They are orientation, not a
+benchmark.
+
+| Step | Outcome |
+|------|---------|
+| 1-2 | 1 969 sites, 3 284 samples, 3 284 SOC analyses; export returns 3 284 records |
+| 3 | 10 identical raw responses (SHA-256 starts `7ddb47e6`); one canonical digest; median 0.34 s (0.31-0.59 s) |
+| 4 | `match: true`, then `match: false` (same row count), then `match: true` after restoring |
+| 5 | 145 spatial blocks; p = 9 (M1) and 11 (M2); mtry = 3; RMSE 24.34 / 21.96 / 20.01 g kg-1 (M0 / M1 / M2) |
+| 6 | Baseline M2 RMSE 20.04, SD 0.039 (30 seeds); perturbation summary as in Table 9 |
+| Python | Four file hashes, one canonical digest |
+
+**The canonical digest is specific to one instance.** The export contains
+database-assigned sample identifiers, so re-ingesting the same source data into
+another instance is not expected to give the same digest. In the manuscript run
+the digest is `1ef2c2aa2603015c9492f4c8848ba4e0a53bc34a2b86e4983d1f83262625db74`
+(canonicalisation `c1`). Compare your results with the snapshot digest of your
+own instance, not with this value.
+
+---
+
+## Files in `analysis/results/`
+
+| File | Content | Commit to git |
+|------|---------|---------------|
+| `snapshot_verification.json` | Responses of step 4 | yes |
+| `repeat_exports.json` | Summary of step 3 | yes |
+| `perturbation_summary.csv` | Table 9 values | yes |
+| `fig_soc_model_ab.pdf` | Fig. 4 | yes |
+| `perturbation_runs.csv` | All individual runs | no |
+| `export_df.rds` | Prepared modelling table | no |
+
+`analysis/export_raw.json` (the exact API response bytes) is also not committed.
 
 Suggested `.gitignore` entries:
 
@@ -73,75 +162,28 @@ env_session.R
 .Rhistory
 .RData
 *.Rproj.user
+analysis/export_raw.json
+analysis/results/export_df.rds
+analysis/results/perturbation_runs.csv
+paper_data_set/
 ```
-
----
-
-## Scripts
-
-Run **in order** 01 → 05 for the paper evaluation path.
-
-| Script | Purpose |
-|--------|---------|
-| `01_prepare.R` | Read POCMAOC workbook; build minimal tables; unique coordinates → sites (~1 969); samples plan (3 284) |
-| `02_ingest.R` | Authenticated API: project, farming systems, sites, samples, laboratory analyses (SOC) |
-| `03_hash_export_time.R` | Ten project-scoped exports; SHA-256 of canonicalised JSON; wall-clock timing |
-| `04_snapshot.R` | Create snapshot → verify match → mutate one lab value → verify mismatch → restore |
-| `05_model.R` | Export via API → spatial block CV (random forest) → `fig_soc_model_ab.pdf` + caption text |
-| `model_core.R` | Shared modelling helpers (sourced by `05_model.R` / optional studies) |
-| `06_study.R` | Optional extension studies (e.g. perturbation); not required for the core 01–05 path |
-
-After `02_ingest.R`, set:
-
-```r
-Sys.setenv(ADF_PROJECT_ID = "<id printed by 02_ingest>")
-```
-
-or assign `project_id` / `PROJECT_ID` in the session before running 03–05.
-
----
-
-## Input data
-
-Place the Sun et al. (2026) compilation workbook where `01_prepare.R` expects it
-(default path is set inside that script, e.g. `paper_data_set/POCMAOC-final.xlsx`).
-
-Sheets used: Environmental factors, SOC, publications.  
-**Do not redistribute** the compilation with this repository; cite the original
-Figshare deposit (CC BY 4.0) as in the manuscript Data availability section.
-
----
-
-## Expected results (illustrative, local Docker)
-
-Numbers depend on hardware and API rate limits; the following matched a
-developer workstation run used for the paper figures/tables.
-
-| Step | Typical outcome |
-|------|------------------|
-| Prepare | ~1 969 unique coordinate sites; 3 284 sample rows |
-| Ingest | Same counts as linked project / site / sample / lab records |
-| Export hash | Identical SHA-256 across 10 consecutive project-scoped exports |
-| Export time | Median on the order of ~0.4 s (orientation only, not a benchmark) |
-| Snapshot | `match: true` on unchanged data; `match: false` after one `final_data` change |
-| Model | M0 / M1 / M2 metrics as reported in the paper table (pipeline demonstration only) |
 
 ---
 
 ## Security
 
-- Credentials only via environment variables or a **gitignored** local file.
-- Do not embed passwords in scripts, notebooks, or figure metadata committed to git.
-- If a secret was ever committed, rotate the password and remove it from history.
+- Credentials only via environment variables or a gitignored local file.
+- Do not embed passwords in scripts, notebooks or figure metadata.
+- If a secret was ever committed, rotate the password and remove it from the
+  history before publishing.
 
 ---
 
 ## Licence and citation
 
-- These scripts are part of the AlpsDataFarm paper materials (see repository root licence).
-- Platform: AlpsDataFarm community edition, Apache License 2.0.
-- Workload data: cite Sun et al. and the Figshare deposit (CC BY 4.0), not this folder.
+- Scripts: Apache License 2.0 (repository root licence).
+- Workload data: cite Sun et al. (2026a,b) and the Figshare deposit (CC BY 4.0),
+  not this folder.
 
-For the evaluated software version, Docker workflow, and archive DOI, see the
-manuscript section “Software and code availability”.
-```
+For the evaluated software version, deployment workflow and archive DOI, see
+the manuscript section "Software and code availability".

@@ -44,6 +44,17 @@ frontend/out/
 frontend/coverage/
 frontend/.vercel/
 
+# Analysis
+.Renviron
+env_session.R
+.Rhistory
+.RData
+*.Rproj.user
+paper_data_set/
+analysis/results/export_raw.json
+analysis/results/export_df.rds
+analysis/results/perturbation_runs.csv
+!analysis/results/perturbation_summary.csv
 
 # Python Testing
 .pytest_cache/
@@ -74,3 +85,5 @@ dist/
 
 # Authentication cookies and session tokens
 cookies.txt
+
+

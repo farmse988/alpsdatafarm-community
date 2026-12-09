@@ -1,5 +1,9 @@
 # =============================================================================
-# 03 — Project-scoped export: SHA-256 repeatability + orientation timing
+# 03 -- Ten consecutive project-scoped exports: repeatability and timing
+# For each export: wall-clock time of the request, SHA-256 of the raw response
+# bytes, and the server-side canonical digest (c1) from a snapshot verification.
+# Set ADF_EMAIL, ADF_PASSWORD and ADF_PROJECT_ID in the session.
+# Note: creates one snapshot; delete it in the web interface if not needed.
 # =============================================================================
 library(httr)
 library(jsonlite)
@@ -8,65 +12,63 @@ library(digest)
 BASE       <- Sys.getenv("ADF_API_BASE", "http://localhost:8000/api/v1")
 EMAIL      <- Sys.getenv("ADF_EMAIL")
 PASSWORD   <- Sys.getenv("ADF_PASSWORD")
-PROJECT_ID <- project_id # important run 02_ingest before or define 
-
+PROJECT_ID <- as.integer(Sys.getenv("ADF_PROJECT_ID"))
 stopifnot(nzchar(EMAIL), nzchar(PASSWORD), !is.na(PROJECT_ID))
 
 s <- handle(BASE)
-stop_for_status(POST(
-  paste0(BASE, "/auth/login/"),
-  body = list(email = EMAIL, password = PASSWORD),
-  encode = "json",
-  handle = s
-))
+stop_for_status(POST(paste0(BASE, "/auth/login/"),
+                     body = list(email = EMAIL, password = PASSWORD),
+                     encode = "json", handle = s))
 message("Authenticated | project #", PROJECT_ID)
 
-fetch_project_export <- function(pid) {
-  resp <- GET(
-    paste0(BASE, "/analytics/export/"),
-    query = list(project = pid),
-    handle = s
-  )
+json_body <- function(resp) {
   stop_for_status(resp)
-  content(resp, as = "text", encoding = "UTF-8")
+  content(resp, as = "text", encoding = "UTF-8") |> fromJSON(simplifyVector = FALSE)
 }
 
-canonical_data_json <- function(txt) {
-  obj  <- fromJSON(txt, simplifyVector = FALSE)
-  data <- obj$data
-  if (length(data) == 0) return(toJSON(list(), auto_unbox = TRUE))
-  keys <- sort(unique(unlist(lapply(data, names))))
-  data <- lapply(data, function(row) {
-    row <- row[keys]
-    names(row) <- keys
-    lapply(row, function(x) if (is.null(x)) NA else x)
-  })
-  toJSON(data, auto_unbox = TRUE, null = "null", na = "null", digits = NA)
-}
+# Reference snapshot (canonical digest of the unchanged project, version c1)
+snap <- json_body(POST(paste0(BASE, "/analytics/snapshots/"),
+                       body = list(project = PROJECT_ID), encode = "json", handle = s))
+message("Snapshot digest (c1): ", snap$sha256, " | rows: ", snap$n_rows)
 
-hash_export <- function(txt) {
-  digest(canonical_data_json(txt), algo = "sha256", serialize = FALSE)
-}
+N <- 10
+raw_hash <- character(N); live_digest <- character(N)
+time_s <- numeric(N); n_rows <- integer(N)
 
-# 10× Hash
-hs <- vapply(1:10, function(i) {
+for (i in seq_len(N)) {
+  t0 <- Sys.time()
+  resp <- GET(paste0(BASE, "/analytics/export/"),
+              query = list(project = PROJECT_ID), handle = s)
+  time_s[i] <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
+  stop_for_status(resp)
+  
+  bytes <- content(resp, as = "raw")
+  raw_hash[i] <- digest(bytes, algo = "sha256", serialize = FALSE)
+  n_rows[i]   <- fromJSON(rawToChar(bytes))$count
+  
+  v <- json_body(POST(paste0(BASE, "/analytics/snapshots/", snap$id, "/verify/"),
+                      handle = s))
+  live_digest[i] <- v$live_sha256
   Sys.sleep(1)
-  hash_export(fetch_project_export(PROJECT_ID))
-}, character(1))
+}
 
-n <- fromJSON(fetch_project_export(PROJECT_ID))$count
-message("Rows: ", n)
-message("Unique hashes: ", length(unique(hs)), " (expect 1)")
-print(table(hs))
-stopifnot(length(unique(hs)) == 1L)
+result <- list(
+  n_rows                = unique(n_rows),
+  distinct_raw_hashes   = length(unique(raw_hash)),
+  raw_hash_first8       = substr(raw_hash[1], 1, 8),
+  distinct_c1_digests   = unique(live_digest),
+  equals_snapshot       = all(live_digest == snap$sha256),
+  time_median_s         = round(median(time_s), 2),
+  time_min_s            = round(min(time_s), 2),
+  time_max_s            = round(max(time_s), 2)
+)
+print(result)
 
-# 10× Timing
-tm <- replicate(10, system.time({
-  invisible(fetch_project_export(PROJECT_ID))
-})["elapsed"])
+dir.create("../results", showWarnings = FALSE)
+writeLines(toJSON(result, auto_unbox = TRUE, pretty = TRUE),
+           "../results/repeat_exports.json")
 
-message(sprintf(
-  "Export timing (s): median=%.2f min=%.2f max=%.2f | n=%s | project=#%s",
-  median(tm), min(tm), max(tm), n, PROJECT_ID
-))
-
+stopifnot(length(unique(raw_hash)) == 1L,
+          length(unique(live_digest)) == 1L,
+          result$equals_snapshot)
+message("03 done")

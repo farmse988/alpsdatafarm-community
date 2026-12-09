@@ -1,3 +1,11 @@
+# =============================================================================
+# 01 -- Prepare the open SOC compilation as pipeline workload
+# Reads POCMAOC-final.xlsx (path: paper_data_set/ or env var ADF_POCMAOC_PATH),
+# builds the tables used by 02_ingest.R: minimal, vegetation_unique,
+# sites_unique (one site per coordinate) and samples_plan (one row per sample).
+# =============================================================================
+
+
 library(readxl)
 library(dplyr)
 library(readr)

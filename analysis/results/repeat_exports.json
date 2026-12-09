@@ -1,0 +1,10 @@
+{
+  "n_rows": 3284,
+  "distinct_raw_hashes": 1,
+  "raw_hash_first8": "7ddb47e6",
+  "distinct_c1_digests": "1ef2c2aa2603015c9492f4c8848ba4e0a53bc34a2b86e4983d1f83262625db74",
+  "equals_snapshot": true,
+  "time_median_s": 0.34,
+  "time_min_s": 0.31,
+  "time_max_s": 0.59
+}

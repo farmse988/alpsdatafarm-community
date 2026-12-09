@@ -1,7 +1,9 @@
 # =============================================================================
-# AlpsDataFarm — Scale evaluation (final)
-# Prerequisite: minimal, vegetation_unique, sites_per_no already in memory
-#   or built from POCMAOC-final.xlsx (see LOAD block below)
+# 02 -- Ingest the evaluation workload through the REST API
+# Builds the project, farming systems, sites, samples and SOC analyses.
+# Sources 01_prepare.R, which provides: minimal, vegetation_unique,
+# sites_unique and samples_plan.
+# Run from analysis/R; set ADF_EMAIL and ADF_PASSWORD (see README).
 # =============================================================================
 
 library(httr)
@@ -10,6 +12,8 @@ library(dplyr)
 library(readxl)
 library(readr)
 library(tibble)
+
+source("01_prepare.R")
 
 BASE <- Sys.getenv("ADF_API_BASE", "http://localhost:8000/api/v1")
 EMAIL <- Sys.getenv("ADF_EMAIL")

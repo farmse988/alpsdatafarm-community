@@ -5,7 +5,7 @@
 
 source("model_core.R")
 
-df   <- readRDS("export_df.rds")
+df   <- readRDS("../results/export_df.rds")
 MTRY <- default_mtry(df)
 N_SEEDS <- 30
 N_REP   <- 20
@@ -48,7 +48,7 @@ write.csv(summary_tab, "perturbation_summary.csv", row.names = FALSE)
 write.csv(res, "perturbation_runs.csv", row.names = FALSE)
 
 # --- C. Naive file hash vs canonical hash --------------------------------------------
-raw <- paste(readLines("export_raw.json", warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+raw <- paste(readLines("../results/export_raw.json", warn = FALSE, encoding = "UTF-8"), collapse = "\n")
 obj <- fromJSON(raw, simplifyVector = FALSE)
 ser <- function(o, ...) as.character(toJSON(o, auto_unbox = TRUE, digits = NA,
                                             null = "null", na = "null", ...))
@@ -70,3 +70,4 @@ cat("Distinct naive:", length(unique(hash_tab$naive_sha256)),
     "| distinct canonical:", length(unique(hash_tab$canonical_sha256)), "\n")
 write.csv(hash_tab, "hash_comparison.csv", row.names = FALSE)
 # If canonical hashes still differ, report it (e.g. number formatting) and consider RFC 8785.
+
