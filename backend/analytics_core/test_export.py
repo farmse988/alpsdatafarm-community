@@ -111,3 +111,20 @@ class ExportScopeTests(TestCase):
 
     def test_invalid_format_is_400(self):
         self.assertEqual(self._get("?format=xml").status_code, 400)
+
+    def test_csv_neutralizes_formula_site_name_json_unchanged(self):
+        site = Site.objects.get(project=self.own)
+        site.name = "=1+1"
+        site.save(update_fields=["name"])
+
+        r_json = self._get(f"?project={self.own.id}&format=json")
+        self.assertEqual(r_json.status_code, 200)
+        names = [row["site"] for row in r_json.data["data"]]
+        self.assertIn("=1+1", names)
+        self.assertFalse(
+            any(isinstance(n, str) and n.startswith("'=") for n in names)
+        )
+
+        r_csv = self._get(f"?project={self.own.id}&format=csv")
+        self.assertEqual(r_csv.status_code, 200)
+        self.assertIn("'=1+1", r_csv.content.decode("utf-8"))

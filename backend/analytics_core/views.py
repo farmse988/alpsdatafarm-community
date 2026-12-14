@@ -30,7 +30,8 @@ from .models import Snapshot
 from .export_rows import export_rows
 from .services import AnalyticsQueryService
 from .snapshot_service import create_snapshot, verify_snapshot
-
+from projects.access import readable_projects, writable_projects
+from .export_safety import neutralize_spreadsheet_formulas
 
 # =========================
 # summary view
@@ -72,7 +73,6 @@ def project_analytics(request):
 
     return Response(data)
 
-
 # =========================
 # sampling view
 # =========================
@@ -80,10 +80,10 @@ def project_analytics(request):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def sampling_analytics(request):
+    service = AnalyticsQueryService(request.user)
 
     data = (
-        FieldSoilSample.objects
-        .filter(site__project__owner=request.user)
+        service.samples
         .annotate(date=TruncDate("sampling_date"))
         .values("date")
         .annotate(value=Count("id"))
@@ -91,7 +91,7 @@ def sampling_analytics(request):
     )
 
     return Response({
-        "samples_over_time": list(data)
+        "samples_over_time": list(data),
     })
 
 
@@ -102,29 +102,17 @@ def sampling_analytics(request):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def sites(request):
+    service = AnalyticsQueryService(request.user)
 
     sites_qs = (
-        Site.objects
-        .filter(
-            project__owner=request.user
-        )
+        service.sites
         .select_related("project", "farming_system")
-    ) | (
-        Site.objects
-        .filter(
-            project__members__user=request.user
-        )
-        .select_related("project", "farming_system")
+        .distinct()
     )
 
-    sites_qs = sites_qs.distinct()
-
     data = []
-
     for s in sites_qs:
-
         is_owner = s.project.owner_id == request.user.id
-
         data.append({
             "id": s.id,
             "name": s.name,
@@ -133,11 +121,43 @@ def sites(request):
             "is_owner": is_owner,
             "access": "owner" if is_owner else "shared",
             "project": s.project.name,
-            "farming_system": s.farming_system.name if s.farming_system else None,
+            "farming_system": (
+                s.farming_system.name if s.farming_system else None
+            ),
         })
 
     return Response(data)
 
+
+
+
+# =========================
+# Lab analytics view
+# =========================
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def lab_analytics(request):
+    service = AnalyticsQueryService(request.user)
+
+    qs = service.lab_results.select_related(
+        "analysis_type",
+        "field_soil_sample",
+        "field_soil_sample__site",
+    )
+
+    data = [
+        {
+            "sample_id": lab.field_soil_sample_id,
+            "analysis_type": lab.analysis_type.name,
+            "method": lab.analysis_type.method,
+            "unit": lab.analysis_type.unit,
+            "final_data": lab.final_data,
+        }
+        for lab in qs
+    ]
+
+    return Response(data)
 
 # =========================
 # project export view
@@ -165,16 +185,17 @@ def project_export(request):
         if not raw.isdigit():
             return Response({"error": "invalid project id"}, status=400)
         project_id = int(raw)
-        # unknown OR no permission: same response, no leak
         if not service.projects.filter(pk=project_id).exists():
             return Response({"error": "project not found"}, status=404)
 
-    rows = export_rows(service, project_id)
+    rows = export_rows(service, project_id)  # unverändert
 
     if export_format == "json":
         return Response({"count": len(rows), "data": rows})
 
-    df = pd.DataFrame(rows)
+    # CSV / XLSX only — copy + neutralize
+    safe_rows = neutralize_spreadsheet_formulas(rows)
+    df = pd.DataFrame(safe_rows)
 
     if export_format == "csv":
         buffer = io.StringIO()
@@ -189,40 +210,13 @@ def project_export(request):
     buffer.seek(0)
     response = HttpResponse(
         buffer.getvalue(),
-        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        content_type=(
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        ),
     )
     response["Content-Disposition"] = 'attachment; filename="export.xlsx"'
     return response
 
-
-# =========================
-# Lab analytics view
-# =========================
-
-@api_view(["GET"])
-@permission_classes([IsAuthenticated])
-def lab_analytics(request):
-
-    qs = LabAnalysis.objects.filter(
-        field_soil_sample__site__project__owner=request.user
-    ).select_related(
-        "analysis_type",
-        "field_soil_sample",
-        "field_soil_sample__site"
-    )
-
-    data = [
-        {
-            "sample_id": l.field_soil_sample.id,
-            "analysis_type": l.analysis_type.name,
-            "method": l.analysis_type.method,
-            "unit": l.analysis_type.unit,
-            "final_data": l.final_data,
-        }
-        for l in qs
-    ]
-
-    return Response(data)
 
 
 # =========================
@@ -370,7 +364,18 @@ def snapshot_collection(request):
     if not project_id or not str(project_id).isdigit():
         return Response({"error": "project id required"}, status=400)
 
-    snap = create_snapshot(user=request.user, project_id=int(project_id))
+    project_id = int(project_id)
+    readable = readable_projects(request.user)
+    if readable.filter(pk=project_id).exists():
+        if not writable_projects(request.user).filter(pk=project_id).exists():
+            return Response(
+                {"error": "write access to the project is required"},
+                status=403,
+            )
+    else:
+        return Response({"error": "project not found"}, status=404)
+
+    snap = create_snapshot(user=request.user, project_id=project_id)
     if snap is None:
         return Response({"error": "project not found"}, status=404)
 

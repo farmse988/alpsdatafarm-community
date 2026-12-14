@@ -2,7 +2,7 @@ import pytest
 from rest_framework.test import APIClient
 from django.contrib.auth import get_user_model
 
-from projects.models import Project, ProjectCategory
+from projects.models import Project, ProjectAccess, ProjectCategory, ProjectMember
 from analytics_core.models import Snapshot
 from analytics_core.snapshot_service import create_snapshot, verify_snapshot
 
@@ -96,3 +96,43 @@ def test_verify_unknown_snapshot_404(api, user):
     api.force_authenticate(user=user)
     r = api.post("/api/v1/analytics/snapshots/00000000-0000-0000-0000-000000000001/verify/")
     assert r.status_code == 404
+
+
+@pytest.mark.django_db
+def test_read_only_member_cannot_create_snapshot(api, user, other_user, category):
+    project = Project.objects.create(
+        name="Shared project",
+        category=category,
+        owner=other_user,
+    )
+    ProjectMember.objects.create(project=project, user=user, role="viewer")
+    api.force_authenticate(user=user)
+
+    r = api.post(
+        "/api/v1/analytics/snapshots/",
+        {"project": project.id},
+        format="json",
+    )
+    assert r.status_code == 403
+
+
+@pytest.mark.django_db
+def test_project_access_write_can_create_snapshot(api, user, other_user, category):
+    project = Project.objects.create(
+        name="Write shared project",
+        category=category,
+        owner=other_user,
+    )
+    ProjectAccess.objects.create(
+        user=user,
+        project=project,
+        access_rights="write",
+    )
+    api.force_authenticate(user=user)
+
+    r = api.post(
+        "/api/v1/analytics/snapshots/",
+        {"project": project.id},
+        format="json",
+    )
+    assert r.status_code == 201
