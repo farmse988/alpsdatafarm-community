@@ -14,6 +14,7 @@ from rest_framework.exceptions import PermissionDenied, APIException
 
 from analytics_core.models import Snapshot 
 
+from .access import readable_projects, writable_projects
 
 from .models import (
     Project,
@@ -27,6 +28,7 @@ from .serializers import (
 )
 
 User = get_user_model()
+
 
 
 
@@ -47,21 +49,14 @@ class ProjectViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        """
-        Eigene Projekte + freigegebene Projekte
-        """
-
-        owned = Project.objects.filter(owner=self.request.user)
-
-        shared = Project.objects.filter(
-            members__user=self.request.user
-        )
-
         return (
-            (owned | shared)
-            .distinct()
+            readable_projects(self.request.user)
             .select_related("category")
+            .distinct()
         )
+
+    def _can_edit(self, project):
+        return writable_projects(self.request.user).filter(pk=project.pk).exists()
 
     def perform_create(self, serializer):
         if not feature_enabled("project_create"):
@@ -129,8 +124,8 @@ class ProjectViewSet(viewsets.ModelViewSet):
     # =====================================
     @action(detail=True, methods=["GET"])
     def members(self, request, pk=None):
-
         project = self.get_object()
+        can_edit = self._can_edit(project)
 
         members = (
             ProjectMember.objects
@@ -138,18 +133,20 @@ class ProjectViewSet(viewsets.ModelViewSet):
             .select_related("user")
         )
 
-        return Response([
-            {
-                "id": m.id,
-                "user": {
-                    "id": m.user.id,
-                    "email": m.user.email,
-                    "username": m.user.username,
-                },
-                "role": m.role,
+        data = []
+        for m in members:
+            user_payload = {
+                "id": m.user.id,
+                "username": m.user.username,
             }
-            for m in members
-        ])
+            if can_edit:
+                user_payload["email"] = m.user.email
+            data.append({
+                "id": m.id,
+                "user": user_payload,
+                "role": m.role,
+            })
+        return Response(data)
 
     # =====================================
     # REMOVE MEMBER
@@ -164,11 +161,8 @@ class ProjectViewSet(viewsets.ModelViewSet):
         project = self.get_object()
 
         
-        if project.owner != request.user:
-            return Response(
-                {"error": "Forbidden"},
-                status=403
-            )
+        if project.owner_id != request.user.id:
+            return Response({"error": "Forbidden"}, status=403)
 
         deleted, _ = ProjectMember.objects.filter(
             id=member_id,
@@ -187,25 +181,13 @@ class ProjectViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["PATCH"])
     def license(self, request, pk=None):
         project = self.get_object()
-
         if not self._can_edit(project):
             raise PermissionDenied("Read-only access")
-
-        project.visibility = request.data.get("visibility", project.visibility)
-        project.data_license = request.data.get("data_license", project.data_license)
-        project.save()
-
-        return Response({
-            "visibility": project.visibility,
-            "data_license": project.data_license
-        })
-    
-    def _can_edit(self, project):
-        user = self.request.user
-        return (
-            project.owner_id == user.id
-            or project.members.filter(user=user, role="editor").exists()
-        )
+        allowed = {k: v for k, v in request.data.items() if k in ("visibility", "data_license")}
+        serializer = self.get_serializer(project, data=allowed, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response({"visibility": project.visibility, "data_license": project.data_license})
 
     def perform_update(self, serializer):
         if not self._can_edit(serializer.instance):
@@ -229,9 +211,11 @@ class ProjectViewSet(viewsets.ModelViewSet):
 # =====================================
 # PROJECT CATEGORIES
 # =====================================
-class ProjectCategoryViewSet(viewsets.ModelViewSet):
-    queryset = ProjectCategory.objects.all()
+class ProjectCategoryViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = ProjectCategory.objects.all().order_by("id")
     serializer_class = ProjectCategorySerializer
     permission_classes = [IsAuthenticated]
+
+
 
 

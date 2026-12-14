@@ -3,19 +3,29 @@ import math
 from django.contrib.gis.geos import Polygon
 from rest_framework import viewsets
 from rest_framework.exceptions import ValidationError
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
+
+from projects.access import ProjectScopedViewSet
 
 from .models import FarmingSystem, Site
 from .serializers import FarmingSystemSerializer, SiteSerializer
 
 
 class FarmingSystemViewSet(viewsets.ModelViewSet):
+    """Farming systems are shared reference data without an owner.
+    Authenticated users may list, read and add entries; changing or deleting
+    a shared entry is reserved for administrators."""
+
     queryset = FarmingSystem.objects.all()
     serializer_class = FarmingSystemSerializer
 
+    def get_permissions(self):
+        if self.action in ("list", "retrieve", "create"):
+            return [IsAuthenticated()]
+        return [IsAdminUser()]
+
 
 def parse_bbox(value: str) -> Polygon:
-
     try:
         west, south, east, north = [float(v) for v in value.split(",")]
     except ValueError:
@@ -35,25 +45,32 @@ def parse_bbox(value: str) -> Polygon:
     return poly
 
 
-class SiteViewSet(viewsets.ModelViewSet):
+class SiteViewSet(ProjectScopedViewSet):
+    """Sites of every project the user may read (owner, access record or
+    membership). Creating or changing a site requires write access to the
+    project; the same rule as for the analytical export applies to reading."""
+
+    queryset = Site.objects.select_related("project", "farming_system")
     serializer_class = SiteSerializer
-    permission_classes = [IsAuthenticated]
+    project_lookup = "project"
+
+    def project_id_of(self, obj):
+        return obj.project_id
+
+    def check_references(self, serializer):
+        project = serializer.validated_data.get(
+            "project", getattr(serializer.instance, "project", None)
+        )
+        self.require_write(project.pk if project else None)
 
     def get_queryset(self):
-        params = self.request.query_params
+        qs = super().get_queryset()  # project scope and ?project=<id>
 
-        qs = Site.objects.select_related("project", "farming_system")
-        qs = qs.filter(project__owner=self.request.user)
-
-        project_id = params.get("project")
-        if project_id:
-            qs = qs.filter(project_id=project_id)
-
-        bbox = params.get("bbox")  # west,south,east,north
+        bbox = self.request.query_params.get("bbox")  # west,south,east,north
         if bbox:
             qs = qs.filter(location__intersects=parse_bbox(bbox))
 
-        return qs.order_by("id")  
+        return qs.order_by("id")
 
     def paginate_queryset(self, queryset):
         if "bbox" in self.request.query_params:

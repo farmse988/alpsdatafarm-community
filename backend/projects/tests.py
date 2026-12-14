@@ -166,10 +166,139 @@ class ProjectTests(TestCase):
             f"/api/v1/projects/{project.id}/license/",
             {
                 "visibility": "public",
-                "data_license": "open"
+                "data_license": "cc0"
             },
             format="json"
         )
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["visibility"], "public")
+
+    def test_license_rejects_unknown_visibility(self):
+        project = Project.objects.create(
+            name="License Validation",
+            owner=self.owner,
+            category=self.category,
+        )
+
+        response = self.client.patch(
+            f"/api/v1/projects/{project.id}/license/",
+            {"visibility": "not-a-choice"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_license_rejects_unknown_data_license(self):
+        project = Project.objects.create(
+            name="License Validation",
+            owner=self.owner,
+            category=self.category,
+        )
+
+        response = self.client.patch(
+            f"/api/v1/projects/{project.id}/license/",
+            {"data_license": "not-a-choice"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_license_ignores_unknown_keys(self):
+        project = Project.objects.create(
+            name="License Key Validation",
+            owner=self.owner,
+            category=self.category,
+        )
+
+        response = self.client.patch(
+            f"/api/v1/projects/{project.id}/license/",
+            {
+                "visibility": "internal",
+                "name": "Changed elsewhere",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        project.refresh_from_db()
+        self.assertEqual(project.visibility, "internal")
+        self.assertEqual(project.name, "License Key Validation")
+
+    def test_members_hide_email_from_read_only_member(self):
+        project = Project.objects.create(
+            name="Members Email Project",
+            owner=self.owner,
+            category=self.category,
+        )
+        ProjectMember.objects.create(
+            project=project,
+            user=self.other,
+            role="viewer",
+        )
+        ProjectMember.objects.create(
+            project=project,
+            user=self.owner,
+            role="editor",
+        )
+
+        self.client.force_authenticate(user=self.other)
+        response = self.client.get(
+            f"/api/v1/projects/{project.id}/members/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.data
+        owner_entry = next(
+            entry for entry in payload
+            if entry["user"]["id"] == self.owner.id
+        )
+        self.assertNotIn("email", owner_entry["user"])
+        self.assertEqual(owner_entry["user"]["username"], self.owner.username)
+
+    def test_members_show_email_to_editor(self):
+        project = Project.objects.create(
+            name="Members Editor Project",
+            owner=self.owner,
+            category=self.category,
+        )
+        ProjectMember.objects.create(
+            project=project,
+            user=self.other,
+            role="editor",
+        )
+        ProjectMember.objects.create(
+            project=project,
+            user=self.owner,
+            role="editor",
+        )
+
+        self.client.force_authenticate(user=self.other)
+        response = self.client.get(
+            f"/api/v1/projects/{project.id}/members/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.data
+        owner_entry = next(
+            entry for entry in payload
+            if entry["user"]["id"] == self.owner.id
+        )
+        self.assertEqual(owner_entry["user"]["email"], self.owner.email)
+
+    def test_project_serializer_cannot_set_owner(self):
+        project = Project.objects.create(
+            name="Owner Validation",
+            owner=self.owner,
+            category=self.category,
+        )
+
+        response = self.client.patch(
+            f"/api/v1/projects/{project.id}/",
+            {"owner": self.other.id},
+            format="json",
+        )
+
+        self.assertIn(response.status_code, (200, 400))
+        project.refresh_from_db()
+        self.assertEqual(project.owner, self.owner)
