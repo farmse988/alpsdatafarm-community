@@ -35,6 +35,12 @@ SECRET_KEY = os.environ["SECRET_KEY"]
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DEBUG", "False") == "True"
 
+
+ALLOW_REGISTRATION = os.environ.get(
+    "ALLOW_REGISTRATION",
+    str(DEBUG),
+) == "True"
+
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "").split(",")
 
 
@@ -129,8 +135,10 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.UserRateThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
-        "anon": "100/day",
-        "user": "100000/day",
+    "anon": "100/day",
+    "user": "100000/day",
+    "login": "5/min",
+    "register": "3/min",
     },
     "EXCEPTION_HANDLER": "config.exceptions.custom_exception_handler",
     "URL_FORMAT_OVERRIDE": None,
