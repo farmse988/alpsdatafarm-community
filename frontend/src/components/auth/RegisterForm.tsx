@@ -140,8 +140,12 @@ export default function RegisterForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!isFormValid) { setError(tr.fillAll); return; }
-    setError(""); setLoading(true);
+    if (!isFormValid) {
+      setError(tr.fillAll);
+      return;
+    }
+    setError("");
+    setLoading(true);
     try {
       await api.post("/auth/register/", {
         email: form.email,
@@ -151,13 +155,20 @@ export default function RegisterForm() {
         country: form.country,
         address: form.address,
       });
-      await api.post("/auth/token/", {
+      // Cookie-JWT wie LoginForm
+      await api.post("/auth/login/", {
         email: form.email,
         password: form.password,
       });
       router.push("/dashboard");
     } catch (err: any) {
-      setError(err?.response?.data?.error || err?.response?.data?.detail || tr.errorDefault);
+      const data = err?.response?.data;
+      const msg =
+        data?.error?.message ||
+        (typeof data?.error === "string" ? data.error : null) ||
+        data?.detail ||
+        tr.errorDefault;
+      setError(msg);
     } finally {
       setLoading(false);
     }
@@ -385,10 +396,15 @@ export default function RegisterForm() {
               {/* ADDRESS */}
               <div className="su su7">
                 <label className="block text-xs uppercase tracking-[0.15em] text-neutral-500 mb-2">{tr.address}</label>
-                <textarea className={`${baseInput} h-24 resize-none`} style={inputStyle("address")}
-                  value={form.address} placeholder={tr.placeholderAddress}
-                  onFocus={() => setFocused("address")} onBlur={() => setFocused(null)}
-                  onChange={(e) => update("address", e.target.value)} />
+                <textarea
+                  className={`${baseInput} h-24 resize-none`}
+                  style={inputStyle("address")}
+                  value={form.address}
+                  placeholder={tr.placeholderAddress}
+                  onFocus={() => setFocused("address")}
+                  onBlur={() => setFocused(null)}
+                  onChange={(e) => update("address", e.target.value)}
+                />
               </div>
 
               {/* BACK + SUBMIT */}

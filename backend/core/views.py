@@ -30,10 +30,12 @@ User = get_user_model()
 # ---------------------------------------------------------------------------
 
 class LoginThrottle(AnonRateThrottle):
+    scope = "login"
     rate = "5/min"
 
 
 class RegisterThrottle(AnonRateThrottle):
+    scope = "register"
     rate = "3/min"
 
 
@@ -107,6 +109,13 @@ def register(request):
     Required: email, password
     Optional: role, institution, country, address
     """
+    if not getattr(settings, "ALLOW_REGISTRATION", False):
+        return error_response(
+            "REGISTRATION_DISABLED",
+            "Registration is disabled.",
+            status=403,
+        )
+
     email = request.data.get("email", "").lower().strip()
     password = request.data.get("password", "")
 
@@ -125,6 +134,15 @@ def register(request):
             "An account with this email already exists.",
         )
 
+    # Role: only allowed values (adjust to UserProfile choices)
+    allowed_roles = {c[0] for c in UserProfile.ROLE_CHOICES}
+    role = (request.data.get("role") or "farmer").strip().lower()
+    if role not in allowed_roles:
+        return error_response(
+            "INVALID_ROLE",
+            "role must be one of: " + ", ".join(sorted(allowed_roles)),
+        )
+
     try:
         with transaction.atomic():
             username = email.split("@", 1)[0]
@@ -139,7 +157,7 @@ def register(request):
             )
 
             profile, _ = UserProfile.objects.get_or_create(user=user)
-            profile.role = request.data.get("role", "farmer")
+            profile.role = role
             profile.institution = request.data.get("institution", "")
             profile.country = request.data.get("country", "")
             profile.address = request.data.get("address", "")

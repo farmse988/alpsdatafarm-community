@@ -117,3 +117,5 @@ class CoreAuthTests(TestCase):
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
         r = self.client.get(f"{BASE}/me/")
         self.assertEqual(r.status_code, 200)
+
+   
