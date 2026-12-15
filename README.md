@@ -29,6 +29,7 @@
 ## Table of contents
 
 - [Overview](#overview)
+- [Principles](#principles)
 - [Scope and intended use](#scope-and-intended-use)
 - [What is in this repository](#what-is-in-this-repository)
 - [Data model](#data-model)
@@ -63,6 +64,25 @@ The software is an **operational data management layer**. It structures field an
 It does **not** implement environmental simulation or predictive models, and it does not capture full computational provenance (model code, software versions, execution environments).
 
 The full stack can be self-hosted with Docker Compose. Independent installations manage their own users, projects and permissions; there is no federation between instances.
+
+---
+
+
+## Principles
+
+- **Open and self-hostable.** Apache 2.0, runs from containers, no licence fees.
+- **Linked and traceable.** Projects, sites, samples and laboratory results
+  stay linked; exports can be identified and verified later.
+- **Part of the research community.** Open formats, a citable archived release,
+  no dependence on a single instance.
+- **Understandable.** Documentation, examples and a documented API instead of
+  black boxes.
+- **Responsible with data.** Access rights, traceability and integrity come
+  before quick shortcuts.
+- **Honest about limits.** Evaluation status, limitations and security status
+  are documented.
+- **Data stay with the data holders.** Visibility and licence describe intent;
+  nothing is published automatically.
 
 ---
 

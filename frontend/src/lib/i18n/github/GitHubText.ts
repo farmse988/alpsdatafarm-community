@@ -5,6 +5,16 @@ export const GitHubText = {
         heroTitle1: "AlpsDataFarm is",
         heroTitle2: "open at its core.",
         heroDesc: "The open core — data models, REST API, laboratory workflows and project-scoped analytical exports with snapshot verification — is open source under the Apache License 2.0. Self-host it, build on it, fork it. Hosted-beta features are not part of this repository.",
+        principlesTitle: "Principles",
+        principles: [
+                { title: "Open and self-hostable", desc: "Apache 2.0, runs from containers, no licence fees." },
+                { title: "Linked and traceable", desc: "Projects, sites, samples and laboratory results stay linked; exports can be verified later." },
+                { title: "Part of the research community", desc: "Open formats, a citable archived release, no dependence on one instance." },
+                { title: "Understandable", desc: "Documentation, examples and a documented API instead of black boxes." },
+                { title: "Responsible with data", desc: "Access rights, traceability and integrity come first." },
+                { title: "Honest about limits", desc: "Evaluation status, limitations and security status are documented." },
+                { title: "Data stay with the data holders", desc: "Visibility and licence describe intent; nothing is published automatically." },
+                ],
         viewGitHub: "View on GitHub",
         readDocs: "Read the Docs →",
         coreTitle: "Open Source Core",
@@ -26,6 +36,8 @@ export const GitHubText = {
         rateLimitAuthenticated: "Authenticated: 100,000/day (default Django settings)",
         authHeader: "HttpOnly cookie JWT",
         responseHeader: "JSON endpoints return JSON; CSV/XLSX exports use standard content-type and attachment headers.",
+        
+        
     },
     de: {
         badge: "Open Source",
@@ -34,6 +46,16 @@ export const GitHubText = {
         heroTitle2: "offen in seinem Kern.",
         heroDesc:
             "Der Open Core — Datenmodelle, REST-API, Laborworkflows und projektbezogene Analyse-Exporte mit Snapshot-Verifikation — ist unter der Apache License 2.0 quelloffen. Selbst hosten, darauf aufbauen, forken. Funktionen der gehosteten Beta sind nicht Teil dieses Repositorys.",
+        principlesTitle: "Prinzipien",
+            principles: [
+            { title: "Offen und selbst hostbar", desc: "Apache 2.0, läuft aus Containern, keine Lizenzkosten." },
+            { title: "Verknüpft und nachvollziehbar", desc: "Projekte, Standorte, Proben und Laborergebnisse bleiben verknüpft; Exporte lassen sich später prüfen." },
+            { title: "Teil der Forschungsgemeinschaft", desc: "Offene Formate, zitierbares Archiv-Release, keine Bindung an eine einzelne Instanz." },
+            { title: "Verständlich", desc: "Dokumentation, Beispiele und eine dokumentierte API statt Black Boxes." },
+            { title: "Verantwortung beim Datenumgang", desc: "Zugriffsrechte, Nachvollziehbarkeit und Integrität haben Vorrang." },
+            { title: "Ehrlich über Grenzen", desc: "Evaluationsstand, Einschränkungen und Sicherheitsstand sind dokumentiert." },
+            { title: "Daten bleiben bei den Datenhaltern", desc: "Sichtbarkeit und Lizenz beschreiben Absichten; nichts wird automatisch veröffentlicht." },
+            ],
         viewGitHub: "Auf GitHub ansehen",
         readDocs: "Dokumentation →",
         coreTitle: "Open-Source-Kern",

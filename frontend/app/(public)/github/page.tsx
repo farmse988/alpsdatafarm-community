@@ -310,6 +310,22 @@ export default function GitHubPage() {
                         </div>
                     </section>
 
+                    {/* ── PRINCIPLES ─────────────────────────────── */}
+                        <section className="space-y-6">
+                        <h2 className="text-2xl font-bold text-white">{t.principlesTitle}</h2>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {(t.principles ?? []).map((p) => (
+                            <div
+                                key={p.title}
+                                className="border border-neutral-800 bg-neutral-900/40 rounded-2xl p-5 space-y-2"
+                            >
+                                <p className="text-sm font-semibold text-white">{p.title}</p>
+                                <p className="text-neutral-500 text-xs leading-relaxed">{p.desc}</p>
+                            </div>
+                            ))}
+                        </div>
+                        </section>
+
                     {/* ── OPEN SOURCE CORE ────────────────────────── */}
                     <section className="space-y-6">
                         <div>
