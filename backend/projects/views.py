@@ -181,13 +181,25 @@ class ProjectViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["PATCH"])
     def license(self, request, pk=None):
         project = self.get_object()
-        if not self._can_edit(project):
-            raise PermissionDenied("Read-only access")
-        allowed = {k: v for k, v in request.data.items() if k in ("visibility", "data_license")}
+
+        # Nur Eigentümer darf visibility / data_license ändern
+        if project.owner_id != request.user.id:
+            raise PermissionDenied(
+                "Only the project owner may change license settings"
+            )
+
+        allowed = {
+            k: v
+            for k, v in request.data.items()
+            if k in ("visibility", "data_license")
+        }
         serializer = self.get_serializer(project, data=allowed, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        return Response({"visibility": project.visibility, "data_license": project.data_license})
+        return Response({
+            "visibility": project.visibility,
+            "data_license": project.data_license,
+        })
 
     def perform_update(self, serializer):
         if not self._can_edit(serializer.instance):

@@ -300,9 +300,9 @@ def me(request):
 # Logout
 # ---------------------------------------------------------------------------
 
+
 @api_view(["POST"])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def logout(request):
-    """Clear authentication cookies."""
     response = Response({"status": "ok"}, status=HTTP_200_OK)
     return clear_auth_cookies(response)
