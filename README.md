@@ -254,6 +254,7 @@ make superuser   # create Django superuser
 make test        # run pytest in the backend container
 make coverage    # coverage run, report, and XML
 ```
+Runtime: Local development via Docker Compose uses Django’s runserver (source mount, convenient reload). The backend image default (CMD) is Gunicorn (config.wsgi:application) for production-style deployments without the Compose command override.
 
 ---
 

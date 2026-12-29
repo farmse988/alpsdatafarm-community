@@ -14,7 +14,7 @@ export default function StepSelectMap({
   onSelect: (site: any) => void;
 }) {
   const mapContainer = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<any>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
 
   useEffect(() => {
     if (!mapContainer.current || mapRef.current) return;
@@ -30,44 +30,44 @@ export default function StepSelectMap({
 
     map.on("load", () => {
       sites.forEach((site) => {
-        if (!site.lat || !site.lng) return;
+        if (site.lat == null || site.lng == null) return;
 
-        // Popup content
         const popupNode = document.createElement("div");
         popupNode.className = "text-black text-sm";
+        popupNode.style.fontSize = "13px";
 
-        popupNode.innerHTML = `
-          <div style="font-size:13px">
-            <strong>${site.name}</strong><br/>
-            ${site.farming_system?.name || "No system"}<br/>
-            <span style="font-size:11px;color:#555;">
-              ${site.lat.toFixed(4)}, ${site.lng.toFixed(4)}
-            </span>
-            <br/><br/>
-            <button id="select-btn-${site.id}" 
-              style="background:#22c55e;color:black;padding:4px 8px;border-radius:6px;font-size:12px;">
-              OK
-            </button>
-          </div>
-        `;
+        const strong = document.createElement("strong");
+        strong.textContent = String(site.name ?? "");
+        popupNode.appendChild(strong);
+        popupNode.appendChild(document.createElement("br"));
 
-        const popup = new maplibregl.Popup({
-          offset: 25,
-        }).setDOMContent(popupNode);
+        const fs = document.createElement("span");
+        fs.textContent = String(site.farming_system?.name || "No system");
+        popupNode.appendChild(fs);
+        popupNode.appendChild(document.createElement("br"));
 
-        // Marker
-        const marker = new maplibregl.Marker()
+        const coords = document.createElement("span");
+        coords.style.fontSize = "11px";
+        coords.style.color = "#555";
+        coords.textContent = `${Number(site.lat).toFixed(4)}, ${Number(site.lng).toFixed(4)}`;
+        popupNode.appendChild(coords);
+        popupNode.appendChild(document.createElement("br"));
+        popupNode.appendChild(document.createElement("br"));
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "OK";
+        btn.style.cssText =
+          "background:#22c55e;color:black;padding:4px 8px;border-radius:6px;font-size:12px;";
+        btn.addEventListener("click", () => onSelect(site));
+        popupNode.appendChild(btn);
+
+        const popup = new maplibregl.Popup({ offset: 25 }).setDOMContent(popupNode);
+
+        new maplibregl.Marker()
           .setLngLat([site.lng, site.lat])
           .setPopup(popup)
           .addTo(map);
-
-      
-        popup.on("open", () => {
-          const btn = document.getElementById(`select-btn-${site.id}`);
-          if (btn) {
-            btn.onclick = () => onSelect(site);
-          }
-        });
       });
     });
 
@@ -75,7 +75,7 @@ export default function StepSelectMap({
       map.remove();
       mapRef.current = null;
     };
-  }, [sites]);
+  }, [sites, onSelect]);
 
   return (
     <div

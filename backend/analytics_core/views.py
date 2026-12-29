@@ -288,13 +288,10 @@ def export_json(request):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def export_csv(request):
-    rows = build_export_rows(request.user)
-
+    rows = neutralize_spreadsheet_formulas(build_export_rows(request.user))
     df = pd.DataFrame(rows)
-
     buffer = io.StringIO()
-    df.to_csv(buffer, index=False)
-
+    df.to_csv(buffer, index=False, encoding="utf-8")
     response = HttpResponse(buffer.getvalue(), content_type="text/csv")
     response["Content-Disposition"] = 'attachment; filename="export.csv"'
     return response
@@ -304,22 +301,16 @@ def export_csv(request):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def export_xlsx(request):
-    rows = build_export_rows(request.user)
+    rows = neutralize_spreadsheet_formulas(build_export_rows(request.user))
     df = pd.DataFrame(rows)
-
     buffer = io.BytesIO()
-
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
         df.to_excel(writer, index=False, sheet_name="export")
-
     buffer.seek(0)
-
     return HttpResponse(
         buffer.getvalue(),
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={
-            "Content-Disposition": 'attachment; filename="export.xlsx"'
-        }
+        headers={"Content-Disposition": 'attachment; filename="export.xlsx"'},
     )
 
 
